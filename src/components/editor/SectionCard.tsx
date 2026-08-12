@@ -1,0 +1,86 @@
+"use client";
+
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { Card } from "@/components/ui/Card";
+
+export interface SectionControls {
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
+}
+
+interface SectionCardProps {
+  title: string;
+  description?: string;
+  step?: number;
+  children: ReactNode;
+  index?: number;
+  total?: number;
+  onMove?: (direction: -1 | 1) => void;
+  onRemove?: () => void;
+}
+
+export function SectionCard({
+  title,
+  description,
+  step,
+  children,
+  index,
+  total,
+  onMove,
+  onRemove,
+}: SectionCardProps) {
+  return (
+    <Card>
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-stone-100 p-6 pb-5 dark:border-stone-800">
+        <div className="flex items-baseline gap-3">
+          {step !== undefined && (
+            <span className="font-mono text-xs text-stone-400 dark:text-stone-500">
+              {String(step).padStart(2, "0")}
+            </span>
+          )}
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-xl text-stone-900 dark:text-stone-100">{title}</h2>
+            {description && (
+              <p className="text-sm text-stone-500 dark:text-stone-400">{description}</p>
+            )}
+          </div>
+        </div>
+        {index !== undefined && total !== undefined && onMove && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onMove(-1)}
+              disabled={index === 0}
+              aria-label="Move up"
+              className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMove(1)}
+              disabled={index === total - 1}
+              aria-label="Move down"
+              className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
+            >
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+            {onRemove && (
+              <button
+                type="button"
+                onClick={onRemove}
+                aria-label="Remove section"
+                className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-red-400 hover:text-red-600 dark:border-stone-700 dark:text-stone-500 dark:hover:border-red-600 dark:hover:text-red-400"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col gap-5 px-6 pb-6">{children}</div>
+    </Card>
+  );
+}
