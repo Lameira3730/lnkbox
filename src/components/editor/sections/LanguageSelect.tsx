@@ -1,152 +1,162 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
+import { CV_LOCALES, type CvLocale } from "@/types/database";
 
 export interface LanguageOption {
   code: string;
   name: string;
 }
 
-// ISO 639-1 language list with English display names. Storing the code lets
-// the display name be localized in the future.
-export const LANGUAGES: LanguageOption[] = [
-  { code: "af", name: "Afrikaans" },
-  { code: "sq", name: "Albanian" },
-  { code: "am", name: "Amharic" },
-  { code: "ar", name: "Arabic" },
-  { code: "hy", name: "Armenian" },
-  { code: "az", name: "Azerbaijani" },
-  { code: "eu", name: "Basque" },
-  { code: "be", name: "Belarusian" },
-  { code: "bn", name: "Bengali" },
-  { code: "bs", name: "Bosnian" },
-  { code: "bg", name: "Bulgarian" },
-  { code: "ca", name: "Catalan" },
-  { code: "zh", name: "Chinese" },
-  { code: "hr", name: "Croatian" },
-  { code: "cs", name: "Czech" },
-  { code: "da", name: "Danish" },
-  { code: "nl", name: "Dutch" },
-  { code: "en", name: "English" },
-  { code: "et", name: "Estonian" },
-  { code: "fi", name: "Finnish" },
-  { code: "fr", name: "French" },
-  { code: "ka", name: "Georgian" },
-  { code: "de", name: "German" },
-  { code: "el", name: "Greek" },
-  { code: "gu", name: "Gujarati" },
-  { code: "he", name: "Hebrew" },
-  { code: "hi", name: "Hindi" },
-  { code: "hu", name: "Hungarian" },
-  { code: "is", name: "Icelandic" },
-  { code: "id", name: "Indonesian" },
-  { code: "ga", name: "Irish" },
-  { code: "it", name: "Italian" },
-  { code: "ja", name: "Japanese" },
-  { code: "kn", name: "Kannada" },
-  { code: "kk", name: "Kazakh" },
-  { code: "ko", name: "Korean" },
-  { code: "lv", name: "Latvian" },
-  { code: "lt", name: "Lithuanian" },
-  { code: "mk", name: "Macedonian" },
-  { code: "ms", name: "Malay" },
-  { code: "ml", name: "Malayalam" },
-  { code: "mt", name: "Maltese" },
-  { code: "mr", name: "Marathi" },
-  { code: "mn", name: "Mongolian" },
-  { code: "ne", name: "Nepali" },
-  { code: "no", name: "Norwegian" },
-  { code: "fa", name: "Persian" },
-  { code: "pl", name: "Polish" },
-  { code: "pt", name: "Portuguese" },
-  { code: "pa", name: "Punjabi" },
-  { code: "ro", name: "Romanian" },
-  { code: "ru", name: "Russian" },
-  { code: "sr", name: "Serbian" },
-  { code: "sk", name: "Slovak" },
-  { code: "sl", name: "Slovenian" },
-  { code: "es", name: "Spanish" },
-  { code: "sw", name: "Swahili" },
-  { code: "sv", name: "Swedish" },
-  { code: "ta", name: "Tamil" },
-  { code: "te", name: "Telugu" },
-  { code: "th", name: "Thai" },
-  { code: "tr", name: "Turkish" },
-  { code: "uk", name: "Ukrainian" },
-  { code: "ur", name: "Urdu" },
-  { code: "vi", name: "Vietnamese" },
-  { code: "cy", name: "Welsh" },
-];
+const DISPLAY_LOCALES: Record<CvLocale, string> = {
+  pt: "pt-PT",
+  en: "en",
+  es: "es",
+  fr: "fr",
+  de: "de",
+};
+
+export const LANGUAGE_CODES = [
+  "af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg",
+  "ca", "zh", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "ka",
+  "de", "el", "gu", "he", "hi", "hu", "is", "id", "ga", "it", "ja",
+  "kn", "kk", "ko", "lv", "lt", "mk", "ms", "ml", "mt", "mr", "mn",
+  "ne", "no", "fa", "pl", "pt", "pa", "ro", "ru", "sr", "sk", "sl",
+  "es", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "vi", "cy",
+] as const;
+
+export function getLanguageDisplayName(
+  code: string,
+  locale: CvLocale
+): string {
+  try {
+    const name =
+      new Intl.DisplayNames([DISPLAY_LOCALES[locale]], {
+        type: "language",
+      }).of(code) ?? code.toUpperCase();
+    return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+  } catch {
+    return code.toUpperCase();
+  }
+}
+
+export function resolveLanguageCode(
+  code: string | undefined,
+  name: string
+): string | undefined {
+  const normalizedCode = code?.toLowerCase();
+  if (
+    normalizedCode &&
+    LANGUAGE_CODES.includes(normalizedCode as (typeof LANGUAGE_CODES)[number])
+  ) {
+    return normalizedCode;
+  }
+
+  const normalizedName = name.trim().toLocaleLowerCase();
+  return LANGUAGE_CODES.find((candidate) =>
+    CV_LOCALES.some(
+      (locale) =>
+        getLanguageDisplayName(candidate, locale).toLocaleLowerCase() ===
+        normalizedName
+    )
+  );
+}
 
 interface LanguageSelectProps {
   value: string;
+  code?: string;
+  locale: CvLocale;
   onChange: (name: string, code?: string) => void;
 }
 
-export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
-  const [query, setQuery] = useState(value);
+export function LanguageSelect({
+  value,
+  code,
+  locale,
+  onChange,
+}: LanguageSelectProps) {
+  const t = useTranslations("Editor");
+  const selectedCode = useMemo(
+    () => resolveLanguageCode(code, value),
+    [code, value]
+  );
+  const selectedName = selectedCode
+    ? getLanguageDisplayName(selectedCode, locale)
+    : value;
+  const [query, setQuery] = useState(selectedName);
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LANGUAGES;
-    return LANGUAGES.filter(
-      (lang) =>
-        lang.name.toLowerCase().includes(q) || lang.code.includes(q)
-    );
-  }, [query]);
-
-  const selected = useMemo(
-    () => LANGUAGES.find((lang) => lang.name === value) ?? null,
-    [value]
+  const languages = useMemo(
+    () =>
+      LANGUAGE_CODES.map((languageCode) => ({
+        code: languageCode,
+        name: getLanguageDisplayName(languageCode, locale),
+      })),
+    [locale]
   );
 
-  function commit(lang: LanguageOption) {
-    setQuery(lang.name);
+  const matches = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    if (!normalizedQuery) return languages;
+    return languages.filter(
+      (language) =>
+        language.name.toLocaleLowerCase().includes(normalizedQuery) ||
+        language.code.includes(normalizedQuery)
+    );
+  }, [languages, query]);
+
+  useEffect(() => {
+    setQuery(selectedName);
+  }, [selectedName]);
+
+  function commit(language: LanguageOption) {
+    setQuery(language.name);
     setOpen(false);
-    onChange(lang.name, lang.code);
+    onChange(language.name, language.code);
   }
 
   function handleBlur() {
-    // A value typed freely (not picked from the list) is not accepted:
-    // if the query matches a language exactly, commit it; otherwise revert.
-    const exact = LANGUAGES.find(
-      (lang) => lang.name.toLowerCase() === query.trim().toLowerCase()
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const exact = languages.find(
+      (language) =>
+        language.name.toLocaleLowerCase() === normalizedQuery ||
+        language.code === normalizedQuery
     );
     if (exact) {
-      if (exact.name !== value) onChange(exact.name, exact.code);
-      setQuery(exact.name);
+      if (exact.code !== selectedCode || exact.name !== value) commit(exact);
+      else setQuery(exact.name);
     } else {
-      setQuery(value);
+      setQuery(selectedName);
     }
     setOpen(false);
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (!open) {
-      if (e.key === "Enter" || e.key === "ArrowDown") {
-        e.preventDefault();
+      if (event.key === "Enter" || event.key === "ArrowDown") {
+        event.preventDefault();
         setOpen(true);
         setHighlighted(0);
       }
       return;
     }
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setHighlighted((h) => Math.min(h + 1, matches.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setHighlighted((h) => Math.max(h - 1, 0));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const lang = matches[highlighted];
-      if (lang) commit(lang);
-    } else if (e.key === "Escape") {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlighted((current) => Math.min(current + 1, matches.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlighted((current) => Math.max(current - 1, 0));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const language = matches[highlighted];
+      if (language) commit(language);
+    } else if (event.key === "Escape") {
       setOpen(false);
-      setQuery(value);
+      setQuery(selectedName);
     }
   }
 
@@ -154,30 +164,30 @@ export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
     <div ref={rootRef} className="relative">
       <Input
         value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
+        onChange={(event) => {
+          setQuery(event.target.value);
           setOpen(true);
           setHighlighted(0);
         }}
         onFocus={() => setOpen(true)}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        placeholder="Type to search…"
+        placeholder={t("languageSelect.searchPlaceholder")}
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
       />
       {open && matches.length > 0 && (
-        <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-stone-200 bg-white py-1 dark:border-stone-700 dark:bg-stone-900">
-          {matches.map((lang, index) => {
+        <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-stone-100 bg-white py-1 shadow-lg dark:border-stone-800 dark:bg-stone-900">
+          {matches.map((language, index) => {
             const isHighlighted = index === highlighted;
-            const isSelected = selected?.code === lang.code;
+            const isSelected = selectedCode === language.code;
             return (
-              <li key={lang.code}>
+              <li key={language.code}>
                 <button
                   type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => commit(lang)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => commit(language)}
                   onMouseEnter={() => setHighlighted(index)}
                   className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-sm transition-colors ${
                     isHighlighted
@@ -189,9 +199,9 @@ export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
                       : "text-stone-700 dark:text-stone-300"
                   }`}
                 >
-                  <span className="truncate">{lang.name}</span>
+                  <span className="truncate">{language.name}</span>
                   <span className="shrink-0 font-mono text-[10px] uppercase text-stone-400 dark:text-stone-500">
-                    {lang.code}
+                    {language.code}
                   </span>
                 </button>
               </li>

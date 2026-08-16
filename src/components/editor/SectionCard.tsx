@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 
@@ -31,12 +32,14 @@ export function SectionCard({
   onMove,
   onRemove,
 }: SectionCardProps) {
+  const t = useTranslations("Editor");
+
   return (
     <Card>
-      <div className="mb-6 flex items-center justify-between gap-3 border-b border-stone-100 p-6 pb-5 dark:border-stone-800">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 p-6 pb-5 dark:border-stone-800">
         <div className="flex items-baseline gap-3">
           {step !== undefined && (
-            <span className="font-mono text-xs text-stone-400 dark:text-stone-500">
+            <span className="font-mono text-xs text-stone-400 dark:text-stone-500 shrink-0">
               {String(step).padStart(2, "0")}
             </span>
           )}
@@ -48,33 +51,33 @@ export function SectionCard({
           </div>
         </div>
         {index !== undefined && total !== undefined && onMove && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onMove(-1)}
               disabled={index === 0}
-              aria-label="Move up"
-              className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
+              aria-label={t("actions.moveUp")}
+              className="flex h-8 w-8 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
             >
-              <ArrowUp className="h-3.5 w-3.5" />
+              <ArrowUp className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onMove(1)}
               disabled={index === total - 1}
-              aria-label="Move down"
-              className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
+              aria-label={t("actions.moveDown")}
+              className="flex h-8 w-8 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-stone-400 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 dark:border-stone-700 dark:text-stone-500 dark:hover:border-stone-600 dark:hover:text-stone-100"
             >
-              <ArrowDown className="h-3.5 w-3.5" />
+              <ArrowDown className="h-4 w-4" />
             </button>
             {onRemove && (
               <button
                 type="button"
                 onClick={onRemove}
-                aria-label="Remove section"
-                className="flex h-7 w-7 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-red-400 hover:text-red-600 dark:border-stone-700 dark:text-stone-500 dark:hover:border-red-600 dark:hover:text-red-400"
+                aria-label={t("actions.removeSection")}
+                className="flex h-8 w-8 items-center justify-center rounded-sm border border-stone-200 text-stone-400 transition-colors hover:border-red-400 hover:text-red-600 dark:border-stone-700 dark:text-stone-500 dark:hover:border-red-600 dark:hover:text-red-400"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-4 w-4" />
               </button>
             )}
           </div>

@@ -8,6 +8,8 @@ create table if not exists public.profiles (
   username text unique not null,
   full_name text,
   accent_color text default '#3b82f6',
+  cv_locale text not null default 'pt'
+    constraint profiles_cv_locale_check check (cv_locale in ('pt', 'en', 'es', 'fr', 'de')),
   cv_data jsonb default '{
     "profile": {},
     "about": "",
@@ -140,11 +142,18 @@ create table if not exists public.views (
   city text,
   country text,
   device_type text,
+  ref_company text,
+  duration_seconds integer not null default 0
+    constraint views_duration_seconds_range check (duration_seconds between 0 and 86400),
+  last_heartbeat_at timestamptz not null default timezone('utc'::text, now()),
   created_at timestamptz not null default timezone('utc'::text, now())
 );
 
 create index if not exists views_profile_created_idx
   on public.views (profile_id, created_at desc);
+
+create index if not exists views_profile_ref_created_idx
+  on public.views (profile_id, ref_company, created_at desc);
 
 create index if not exists views_ip_hash_created_idx
   on public.views (ip_hash, created_at desc);

@@ -1,55 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
 
 interface University {
   name: string;
   country: string;
-}
-
-const UNIVERSITIES_URL =
-  "https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json";
-
-// Institutions missing from the dataset (notably Portuguese ones).
-const EXTRA_UNIVERSITIES: University[] = [
-  { name: "Instituto Superior Técnico", country: "Portugal" },
-  { name: "IST", country: "Portugal" },
-  { name: "Instituto Superior de Engenharia de Lisboa", country: "Portugal" },
-  { name: "ISEL", country: "Portugal" },
-  { name: "Universidade Europeia", country: "Portugal" },
-  { name: "Academia Militar", country: "Portugal" },
-  { name: "Instituto Politécnico de Viseu", country: "Portugal" },
-  {
-    name: "Instituto Superior de Ciências da Saúde Egas Moniz",
-    country: "Portugal",
-  },
-];
-
-// Strip diacritics so "técnico" matches "tecnico" and vice versa.
-function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-let universitiesCache: University[] | null = null;
-
-async function loadUniversities(): Promise<University[]> {
-  if (universitiesCache) return universitiesCache;
-  const res = await fetch(UNIVERSITIES_URL);
-  if (!res.ok) throw new Error("Failed to load universities.");
-  const data = (await res.json()) as University[];
-  universitiesCache = [...data, ...EXTRA_UNIVERSITIES];
-  return universitiesCache;
-}
-
-// 0 = starts with the query, 1 = starts a word, 2 = anywhere.
-function matchRank(name: string, q: string): number {
-  if (name.startsWith(q)) return 0;
-  if (name.split(/[\s-]+/).some((word) => word.startsWith(q))) return 1;
-  return 2;
 }
 
 interface InstitutionInputProps {
@@ -58,6 +15,7 @@ interface InstitutionInputProps {
 }
 
 export function InstitutionInput({ value, onChange }: InstitutionInputProps) {
+  const t = useTranslations("Editor");
   const [query, setQuery] = useState(value);
   const [suggestions, setSuggestions] = useState<University[]>([]);
   const [open, setOpen] = useState(false);
@@ -82,48 +40,43 @@ export function InstitutionInput({ value, onChange }: InstitutionInputProps) {
     return () => document.removeEventListener("mousedown", onDocumentClick);
   }, []);
 
-  // Load the dataset once and filter suggestions for the current query.
+  // Query the same-origin API so the external dataset remains behind the CSP.
   useEffect(() => {
-    const q = normalize(query.trim());
+    const q = query.trim();
     if (q.length < 2) {
       setSuggestions([]);
       setOpen(false);
       setLoading(false);
+      setFailed(false);
       return;
     }
-    let cancelled = false;
+
+    const controller = new AbortController();
     setLoading(true);
     setFailed(false);
-    loadUniversities()
-      .then((all) => {
-        if (cancelled) return;
-        const matched = all
-          .map((university) => ({
-            university,
-            name: normalize(university.name),
-          }))
-          .filter(({ name }) => name.includes(q))
-          .sort((a, b) => {
-            const aRank = matchRank(a.name, q);
-            const bRank = matchRank(b.name, q);
-            if (aRank !== bRank) return aRank - bRank;
-            return a.name.localeCompare(b.name);
-          })
-          .slice(0, 12)
-          .map(({ university }) => university);
-        setSuggestions(matched);
-        setOpen(true);
+    setOpen(true);
+
+    fetch(`/api/institutions?q=${encodeURIComponent(q)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Failed to load universities.");
+        return response.json() as Promise<{ institutions: University[] }>;
+      })
+      .then(({ institutions }) => {
+        setSuggestions(institutions);
         setHighlighted(-1);
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setFailed(true);
+        setSuggestions([]);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
+
+    return () => controller.abort();
   }, [query]);
 
   function select(university: University) {
@@ -170,22 +123,22 @@ export function InstitutionInput({ value, onChange }: InstitutionInputProps) {
           if (suggestions.length > 0) setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        placeholder="University of Lisbon"
+        placeholder={t("institutions.placeholder")}
         autoComplete="off"
       />
       {open && (
-        <div className="absolute left-0 right-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-stone-200 bg-white py-1 dark:border-stone-700 dark:bg-stone-900">
+        <div className="absolute left-0 right-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-stone-100 bg-white py-1 shadow-lg dark:border-stone-800 dark:bg-stone-900">
           {loading ? (
             <p className="px-3 py-2 text-sm text-stone-400 dark:text-stone-500">
-              Loading universities…
+              {t("institutions.loading")}
             </p>
           ) : failed ? (
             <p className="px-3 py-2 text-sm text-red-600 dark:text-red-400">
-              Could not load universities. Check your connection.
+              {t("institutions.loadError")}
             </p>
           ) : suggestions.length === 0 ? (
             <p className="px-3 py-2 text-sm text-stone-400 dark:text-stone-500">
-              No universities found.
+              {t("institutions.empty")}
             </p>
           ) : (
             suggestions.map((university, index) => (

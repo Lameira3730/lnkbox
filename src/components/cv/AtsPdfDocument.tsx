@@ -12,11 +12,13 @@ import {
 import type {
   CustomEntry,
   CvData,
+  CvLocale,
   PdfSettings,
   PdfTemplate,
   SectionOrderEntry,
 } from "@/types/database";
-import { formatDateLabel } from "@/lib/date";
+import { formatDateRange } from "@/lib/date";
+import { getCvLabels, getCvLanguageName, type CvLabels } from "@/lib/cv-i18n";
 import { resolvePdfColors } from "@/lib/pdf-colors";
 import { PdfMarkdown } from "./PdfMarkdown";
 
@@ -24,6 +26,7 @@ interface AtsPdfDocumentProps {
   cv: CvData;
   username: string;
   settings: PdfSettings;
+  cvLocale: CvLocale;
   photoSource?: string | null;
 }
 
@@ -267,19 +270,13 @@ function phoneUrl(value: string): string | null {
   return /\d/.test(phone) ? `tel:${phone}` : null;
 }
 
-function dateRange(start?: string, end?: string, current?: boolean): string {
-  return [formatDateLabel(start), current ? "Present" : formatDateLabel(end)]
-    .filter(Boolean)
-    .join(" — ");
-}
-
 function EntryHeader({
   title,
   dates,
   styles,
 }: {
   title: string;
-  dates?: string;
+  dates?: string | null;
   styles: ReturnType<typeof createStyles>;
 }) {
   return (
@@ -298,19 +295,11 @@ function customEntryHasContent(entry: CustomEntry): boolean {
   return Boolean(entry.title.trim() || entry.subtitle?.trim() || entry.description?.trim());
 }
 
-function sectionTitle(cv: CvData, entry: SectionOrderEntry): string {
+function sectionTitle(cv: CvData, entry: SectionOrderEntry, labels: CvLabels): string {
   if (typeof entry !== "string") {
-    return cv.customSections.find((section) => section.id === entry.custom)?.title.trim() || "Custom section";
+    return cv.customSections.find((section) => section.id === entry.custom)?.title.trim() || labels.customSection;
   }
-  const titles = {
-    about: "About",
-    languages: "Languages",
-    experience: "Experience",
-    skills: "Skills",
-    projects: "Projects",
-    education: "Education",
-  };
-  return entry === "identity" ? "" : titles[entry];
+  return entry === "identity" ? "" : labels.sections[entry];
 }
 
 function SectionContent({
@@ -319,6 +308,8 @@ function SectionContent({
   styles,
   showLinks,
   template,
+  cvLocale,
+  labels,
   hideTitle = false,
   bare = false,
 }: {
@@ -327,6 +318,8 @@ function SectionContent({
   styles: ReturnType<typeof createStyles>;
   showLinks: boolean;
   template: PdfTemplate;
+  cvLocale: CvLocale;
+  labels: CvLabels;
   hideTitle?: boolean;
   bare?: boolean;
 }) {
@@ -344,21 +337,21 @@ function SectionContent({
         </View>
         <View style={styles.timelineContent}>
           {item.title.trim() ? <EntryHeader title={item.title} styles={styles} /> : null}
-          {item.description?.trim() ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+          {item.description?.trim() ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
         </View>
       </View>
     ) : (
       <View key={item.id} style={styles.entry}>
         {item.title.trim() ? <EntryHeader title={item.title} styles={styles} /> : null}
         {item.subtitle?.trim() ? <Text style={styles.subtitle}>{item.subtitle}</Text> : null}
-        {item.description?.trim() ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+        {item.description?.trim() ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
       </View>
     ));
   } else {
     if (entry === "identity") return null;
     switch (entry) {
       case "about":
-        content = <PdfMarkdown text={cv.about} styles={styles} showLinks={showLinks} />;
+        content = <PdfMarkdown text={cv.about} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} />;
         break;
       case "skills":
         content = (
@@ -376,7 +369,7 @@ function SectionContent({
           <View style={compactGrid ? styles.gridList : {}}>
             {cv.languages.map((language) => (
               <Text key={language.id} style={compactGrid ? styles.gridCell : styles.entry}>
-                <Text style={styles.entryTitle}>{language.name}</Text>
+                <Text style={styles.entryTitle}>{getCvLanguageName(language.code, language.name, cvLocale)}</Text>
                 {language.level ? ` — ${language.level}` : ""}
               </Text>
             ))}
@@ -387,25 +380,25 @@ function SectionContent({
         content = cv.experience.map((item) => timeline ? (
           <View key={item.id} style={styles.timelineEntryRow}>
             <View style={styles.timelineMeta}>
-              <Text style={styles.dates}>{dateRange(item.startDate, item.endDate, item.current)}</Text>
+              <Text style={styles.dates}>{formatDateRange(item.startDate, item.endDate, item.current, cvLocale)}</Text>
               {item.company && item.company !== item.role ? <Text style={styles.metadataItem}>{item.company}</Text> : null}
               {item.location ? (showLinks ? <Link src={locationUrl(item.location)} style={[styles.metadataItem, styles.link]}>{item.location}</Link> : <Text style={styles.metadataItem}>{item.location}</Text>) : null}
             </View>
             <View style={styles.timelineContent}>
               <EntryHeader title={item.role || item.company} styles={styles} />
-              {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+              {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
             </View>
           </View>
         ) : (
           <View key={item.id} style={styles.entry}>
-            <EntryHeader title={item.role || item.company} dates={dateRange(item.startDate, item.endDate, item.current)} styles={styles} />
+            <EntryHeader title={item.role || item.company} dates={formatDateRange(item.startDate, item.endDate, item.current, cvLocale)} styles={styles} />
             {item.company || item.location ? (
               <View style={styles.metadata}>
                 {item.company && item.company !== item.role ? <Text style={styles.metadataItem}>{item.company}</Text> : null}
                 {item.location ? (showLinks ? <Link src={locationUrl(item.location)} style={[styles.metadataItem, styles.link]}>{item.location}</Link> : <Text style={styles.metadataItem}>{item.location}</Text>) : null}
               </View>
             ) : null}
-            {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+            {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
           </View>
         ));
         break;
@@ -420,7 +413,7 @@ function SectionContent({
               </View>
               <View style={styles.timelineContent}>
                 <EntryHeader title={project.name} styles={styles} />
-                {project.description ? <PdfMarkdown text={project.description} styles={styles} showLinks={showLinks} /> : null}
+                {project.description ? <PdfMarkdown text={project.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
               </View>
             </View>
           ) : (
@@ -430,7 +423,7 @@ function SectionContent({
                 {showLinks && url ? <Link src={url} style={[styles.dates, styles.link]}>{displayUrl(url)}</Link> : null}
               </View>
               {project.tech?.length ? <Text style={styles.subtitle}>{project.tech.join(", ")}</Text> : null}
-              {project.description ? <PdfMarkdown text={project.description} styles={styles} showLinks={showLinks} /> : null}
+              {project.description ? <PdfMarkdown text={project.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
             </View>
           );
         });
@@ -439,19 +432,19 @@ function SectionContent({
         content = cv.education.map((item) => timeline ? (
           <View key={item.id} style={styles.timelineEntryRow}>
             <View style={styles.timelineMeta}>
-              <Text style={styles.dates}>{dateRange(item.startDate, item.endDate)}</Text>
+              <Text style={styles.dates}>{formatDateRange(item.startDate, item.endDate, item.current, cvLocale)}</Text>
               {item.institution && item.institution !== item.degree ? <Text style={styles.metadataItem}>{item.institution}</Text> : null}
             </View>
             <View style={styles.timelineContent}>
               <EntryHeader title={item.degree || item.institution} styles={styles} />
-              {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+              {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
             </View>
           </View>
         ) : (
           <View key={item.id} style={styles.entry}>
-            <EntryHeader title={item.degree || item.institution} dates={dateRange(item.startDate, item.endDate)} styles={styles} />
+            <EntryHeader title={item.degree || item.institution} dates={formatDateRange(item.startDate, item.endDate, item.current, cvLocale)} styles={styles} />
             {item.institution && item.institution !== item.degree ? <View style={styles.metadata}><Text style={styles.metadataItem}>{item.institution}</Text></View> : null}
-            {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} /> : null}
+            {item.description ? <PdfMarkdown text={item.description} styles={styles} showLinks={showLinks} imageLabel={labels.atsPdf.image} untitledLabel={labels.atsPdf.untitled} /> : null}
           </View>
         ));
         break;
@@ -460,7 +453,7 @@ function SectionContent({
 
   const inner = (
     <>
-      {!hideTitle ? <Text style={styles.sectionTitle} minPresenceAhead={20}>{sectionTitle(cv, entry)}</Text> : null}
+      {!hideTitle ? <Text style={styles.sectionTitle} minPresenceAhead={20}>{sectionTitle(cv, entry, labels)}</Text> : null}
       {content}
     </>
   );
@@ -483,7 +476,8 @@ function hasContent(cv: CvData, entry: SectionOrderEntry): boolean {
   }
 }
 
-export function AtsPdfDocument({ cv, username, settings, photoSource = null }: AtsPdfDocumentProps) {
+export function AtsPdfDocument({ cv, username, settings, cvLocale, photoSource = null }: AtsPdfDocumentProps) {
+  const labels = getCvLabels(cvLocale);
   const styles = createStyles(settings);
   const profile = cv.profile;
   const name = profile.fullName.trim() || username;
@@ -503,7 +497,7 @@ export function AtsPdfDocument({ cv, username, settings, photoSource = null }: A
   const orderedSections = cv.sectionOrder.filter((entry) => hasContent(cv, entry));
   const mainSections = orderedSections.filter((entry) => entry !== "skills" && entry !== "languages");
   const section = (entry: SectionOrderEntry, options: { hideTitle?: boolean; bare?: boolean } = {}) => (
-    <SectionContent key={sectionKey(entry)} entry={entry} cv={cv} styles={styles} showLinks={settings.showLinks} template={settings.template} {...options} />
+    <SectionContent key={sectionKey(entry)} entry={entry} cv={cv} cvLocale={cvLocale} labels={labels} styles={styles} showLinks={settings.showLinks} template={settings.template} {...options} />
   );
   const contacts = (
     textStyle: typeof styles.sidebarContact | typeof styles.contact | typeof styles.studioIntroText,
@@ -531,9 +525,9 @@ export function AtsPdfDocument({ cv, username, settings, photoSource = null }: A
   const hasLanguages = orderedSections.includes("languages");
   const extractedGrid = (
     <View key="extracted-grid" style={styles.extractedGrid}>
-      {hasContacts ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>Contacts</Text>{contacts(styles.sidebarContact, styles.sidebarLink)}</View> : null}
-      {hasSkills ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>Skills</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.sidebarContact}>•  {skill}</Text>)}</View> : null}
-      {hasLanguages ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>Languages</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.sidebarContact}><Text style={styles.entryTitle}>{language.name}</Text>{language.level ? ` — ${language.level}` : ""}</Text>)}</View> : null}
+      {hasContacts ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>{labels.contacts}</Text>{contacts(styles.sidebarContact, styles.sidebarLink)}</View> : null}
+      {hasSkills ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>{labels.sections.skills}</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.sidebarContact}>•  {skill}</Text>)}</View> : null}
+      {hasLanguages ? <View style={styles.extractedCell}><Text style={styles.extractedTitle}>{labels.sections.languages}</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.sidebarContact}><Text style={styles.entryTitle}>{getCvLanguageName(language.code, language.name, cvLocale)}</Text>{language.level ? ` — ${language.level}` : ""}</Text>)}</View> : null}
     </View>
   );
   const compactSections: ReactNode[] = [];
@@ -550,9 +544,9 @@ export function AtsPdfDocument({ cv, username, settings, photoSource = null }: A
   const hasStudioRail = hasContacts || hasSkills || hasLanguages;
   const studioRail = hasStudioRail ? (
     <View style={[styles.studioIntroRail, !aboutEntry ? styles.studioIntroRailOnly : {}]}>
-      {hasContacts ? <><Text style={styles.studioIntroLabel}>CONTACTS</Text>{contacts(styles.studioIntroText, styles.studioIntroText)}</> : null}
-      {hasSkills ? <><Text style={styles.studioIntroLabel}>SKILLS</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.studioIntroText}>•  {skill}</Text>)}</> : null}
-      {hasLanguages ? <><Text style={styles.studioIntroLabel}>LANGUAGES</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.studioIntroText}>{language.name}{language.level ? ` — ${language.level}` : ""}</Text>)}</> : null}
+      {hasContacts ? <><Text style={styles.studioIntroLabel}>{labels.contacts}</Text>{contacts(styles.studioIntroText, styles.studioIntroText)}</> : null}
+      {hasSkills ? <><Text style={styles.studioIntroLabel}>{labels.sections.skills}</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.studioIntroText}>•  {skill}</Text>)}</> : null}
+      {hasLanguages ? <><Text style={styles.studioIntroLabel}>{labels.sections.languages}</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.studioIntroText}>{getCvLanguageName(language.code, language.name, cvLocale)}{language.level ? ` — ${language.level}` : ""}</Text>)}</> : null}
     </View>
   ) : null;
 
@@ -564,9 +558,9 @@ export function AtsPdfDocument({ cv, username, settings, photoSource = null }: A
           hasContacts || hasSkills || hasLanguages ? (
             <View style={styles.sidebarBodyRow}>
               <View style={styles.sidebarBodyLeft}>
-                {hasContacts ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>Contacts</Text>{contacts(styles.sidebarContact, styles.sidebarLink)}</View> : null}
-                {hasSkills ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>Skills</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.sidebarEntry}>•  {skill}</Text>)}</View> : null}
-                {hasLanguages ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>Languages</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.sidebarEntry}><Text style={styles.sidebarEntryTitle}>{language.name}</Text>{language.level ? ` — ${language.level}` : ""}</Text>)}</View> : null}
+                {hasContacts ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>{labels.contacts}</Text>{contacts(styles.sidebarContact, styles.sidebarLink)}</View> : null}
+                {hasSkills ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>{labels.sections.skills}</Text>{cv.skills.map((skill, index) => <Text key={`${skill}-${index}`} style={styles.sidebarEntry}>•  {skill}</Text>)}</View> : null}
+                {hasLanguages ? <View style={styles.sidebarSection}><Text style={styles.sidebarSectionTitle}>{labels.sections.languages}</Text>{cv.languages.map((language) => <Text key={language.id} style={styles.sidebarEntry}><Text style={styles.sidebarEntryTitle}>{getCvLanguageName(language.code, language.name, cvLocale)}</Text>{language.level ? ` — ${language.level}` : ""}</Text>)}</View> : null}
               </View>
               <View style={styles.sidebarBodyRight}>{mainSections.map((entry) => section(entry))}</View>
             </View>
@@ -579,7 +573,11 @@ export function AtsPdfDocument({ cv, username, settings, photoSource = null }: A
             {studioMainSections.map((entry) => section(entry))}
           </>
         ) : settings.template === "compact-grid" ? compactSections : orderedSections.map((entry) => section(entry))}
-        <Text style={styles.footer} fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+        <Text
+          style={styles.footer}
+          fixed
+          render={({ pageNumber, totalPages }) => labels.atsPdf.pageOf(pageNumber, totalPages)}
+        />
       </Page>
     </Document>
   );

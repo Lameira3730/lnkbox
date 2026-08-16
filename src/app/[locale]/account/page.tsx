@@ -7,7 +7,8 @@ import { mergeCvData } from "@/types/database";
 import { contrastTextColor } from "@/lib/color";
 import { isProActive } from "@/lib/pro";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
 function initials(name: string) {
   return name
@@ -35,7 +36,16 @@ function DetailRow({
   );
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const [t, format] = await Promise.all([
+    getTranslations("Account"),
+    getFormatter(),
+  ]);
   const supabase = await createClient();
 
   const {
@@ -52,21 +62,26 @@ export default async function AccountPage() {
 
   const cv = mergeCvData(profile?.cv_data);
   const displayName =
-    cv.profile.fullName || profile?.full_name || profile?.username || "You";
+    cv.profile.fullName || profile?.full_name || profile?.username || t("fallbackName");
   const photoUrl = cv.profile.photoUrl;
   const accent = profile?.accent_color ?? "#3b82f6";
   const publicUrl = profile?.username ? `/p/${profile.username}` : null;
   const isPro = isProActive(profile);
+  const dateFormat = {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  } as const;
 
   return (
     <main className="min-h-screen bg-stone-100 dark:bg-stone-950">
       <SiteHeader />
       <div className="mx-auto w-full max-w-5xl px-6 py-12">
         <p className="font-mono text-xs uppercase tracking-widest text-stone-500 dark:text-stone-400">
-          Account
+          {t("eyebrow")}
         </p>
         <h1 className="mt-2 font-serif text-4xl text-stone-900 dark:text-stone-100">
-          My account
+          {t("title")}
         </h1>
 
         <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -101,7 +116,7 @@ export default async function AccountPage() {
                   </span>
                 ) : (
                   <span className="inline-flex items-center rounded-sm border border-stone-300 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-stone-500 dark:border-stone-600 dark:text-stone-400">
-                    Free
+                    {t("plan.free")}
                   </span>
                 )}
               </div>
@@ -113,16 +128,20 @@ export default async function AccountPage() {
             <Card>
               <div className="border-b border-stone-200 px-6 py-4 dark:border-stone-800">
                 <h2 className="font-serif text-lg text-stone-900 dark:text-stone-100">
-                  Account details
+                  {t("details.title")}
                 </h2>
               </div>
               <dl className="divide-y divide-stone-200 dark:divide-stone-800">
-                <DetailRow label="Email">{user?.email ?? "—"}</DetailRow>
-                <DetailRow label="Username">
+                <DetailRow label={t("details.email")}>
+                  {user?.email ?? "—"}
+                </DetailRow>
+                <DetailRow label={t("details.username")}>
                   {profile?.username ?? "—"}
                 </DetailRow>
-                <DetailRow label="Name">{profile?.full_name ?? "—"}</DetailRow>
-                <DetailRow label="Accent color">
+                <DetailRow label={t("details.name")}>
+                  {profile?.full_name ?? "—"}
+                </DetailRow>
+                <DetailRow label={t("details.accentColor")}>
                   <span className="flex items-center gap-2">
                     <span
                       className="inline-block h-4 w-4 rounded-sm border border-stone-200 dark:border-stone-700"
@@ -133,32 +152,28 @@ export default async function AccountPage() {
                     </span>
                   </span>
                 </DetailRow>
-                <DetailRow label="Plan">
-                  {isPro ? (
-                    profile?.pro_expires_at ? (
-                      `Pro — expires ${new Date(
-                        profile.pro_expires_at
-                      ).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}`
-                    ) : (
-                      "Pro — lifetime"
-                    )
-                  ) : (
-                    "Free"
-                  )}
+                <DetailRow label={t("details.plan")}>
+                  {isPro
+                    ? profile?.pro_expires_at
+                      ? t("plan.expires", {
+                          date: format.dateTime(
+                            new Date(profile.pro_expires_at),
+                            dateFormat
+                          ),
+                        })
+                      : t("plan.lifetime")
+                    : t("plan.free")}
                 </DetailRow>
               </dl>
             </Card>
 
             <form action={signOut}>
+              <input type="hidden" name="locale" value={locale} />
               <button
                 type="submit"
                 className="inline-flex w-full items-center justify-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:text-stone-100"
               >
-                Sign out
+                {t("signOut")}
               </button>
             </form>
           </div>
@@ -167,10 +182,10 @@ export default async function AccountPage() {
           <div className="flex w-full flex-1 flex-col gap-6">
             <Card className="p-6">
               <h2 className="font-serif text-xl text-stone-900 dark:text-stone-100">
-                Your CV
+                {t("cv.title")}
               </h2>
               <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-                Edit the content of your public CV and preview how it looks.
+                {t("cv.description")}
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 {publicUrl && (
@@ -183,11 +198,11 @@ export default async function AccountPage() {
                 )}
                 {profile?.updated_at && (
                   <span className="font-mono text-xs text-stone-400 dark:text-stone-500">
-                    Updated{" "}
-                    {new Date(profile.updated_at).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
+                    {t("cv.updated", {
+                      date: format.dateTime(
+                        new Date(profile.updated_at),
+                        dateFormat
+                      ),
                     })}
                   </span>
                 )}
@@ -201,22 +216,22 @@ export default async function AccountPage() {
                     color: contrastTextColor(accent),
                   }}
                 >
-                  Edit CV
+                  {t("cv.edit")}
                 </Link>
                 {publicUrl && (
-                  <Link
+                  <a
                     href={publicUrl}
                     className="inline-flex items-center justify-center gap-1.5 rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:text-stone-100"
                   >
-                    View public CV
+                    {t("cv.viewPublic")}
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
-                  </Link>
+                  </a>
                 )}
                 <Link
                   href="/account/analytics"
                   className="inline-flex items-center justify-center gap-1.5 rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:text-stone-100"
                 >
-                  Analytics
+                  {t("cv.analytics")}
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>
@@ -224,20 +239,19 @@ export default async function AccountPage() {
 
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-400">
-                Danger zone
+                {t("danger.eyebrow")}
               </p>
               <Card className="mt-3">
                 <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-serif text-xl text-stone-900 dark:text-stone-100">
-                      Delete account
+                      {t("danger.title")}
                     </h2>
                     <p className="mt-1 max-w-md text-sm text-stone-600 dark:text-stone-400">
-                      Permanently deletes your account, your CV and your photos.
-                      This cannot be undone.
+                      {t("danger.description")}
                     </p>
                   </div>
-                  <DeleteAccountButton />
+                  <DeleteAccountButton locale={locale} />
                 </div>
               </Card>
             </div>

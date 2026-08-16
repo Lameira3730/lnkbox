@@ -19,7 +19,7 @@ Free to publish. Pro ($4/month or $7 lifetime) unlocks the ATS PDF export and th
 ### Pro
 
 - **ATS PDF export** — a minimalist, one-column, print-optimized PDF generated with `@react-pdf/renderer`. The export tool includes a live preview, 10 templates, color palettes (+ custom accent), text-size slider, photo toggle, and an optional "show links" box.
-- **Analytics dashboard** (`/account/analytics`) — total views this month and the recent visits list (date, approximate city/country, device), styled with the profile accent color.
+- **Analytics dashboard** (`/account/analytics`) — company-specific share links, monthly views, average engaged duration, source breakdown, and visit details (date, approximate city/country, device, duration), styled with the profile accent color.
 
 ---
 
@@ -52,7 +52,8 @@ src/
 │   │   └── actions.ts        # Account server actions
 │   ├── pro/actions.ts        # Pro checkout logic
 │   ├── api/
-│   │   ├── views/track/      # Anonymized view tracking
+│   │   ├── views/track/      # Anonymized view session creation
+│   │   ├── views/heartbeat/  # Signed visible-time heartbeats
 │   │   └── webhooks/paddle/  # Paddle webhook (activates Pro)
 │   └── robots.ts sitemap.ts
 ├── components/
@@ -100,10 +101,10 @@ Open [http://localhost:3000](http://localhost:3000).
    - the `profiles` table (1:1 with `auth.users`) with RLS (public read, owner write);
    - triggers that create a profile on signup and keep `updated_at` fresh;
    - the public `cv-assets` storage bucket (owner-only writes);
-   - the `views` table with RLS (public insert, owner select) plus the `count_recent_views` anti-spam function;
+   - the `views` table with RLS (public insert, owner select), company attribution and visible-time duration, plus the `count_recent_views` anti-spam function;
    - the `is_pro` / `pro_expires_at` columns and the `delete_my_account()` function.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from **Project Settings → API**.
-4. Set `SUPABASE_SERVICE_ROLE_KEY` (server-only, used by the Paddle webhook).
+4. Set `SUPABASE_SERVICE_ROLE_KEY` (server-only, used by Paddle and view tracking).
 5. Enable the auth providers you want (Email magic link, GitHub, Google) in **Authentication → Providers** and add the callback URL.
 
 ### Environment variables
@@ -112,8 +113,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project credentials (browser-safe). |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL, used by sitemap/robots. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key, server-only (Paddle webhook). |
-| `VIEW_IP_HASH_SECRET` | HMAC secret for hashing visitor IPs (`openssl rand -hex 32`). Never store raw IPs. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service-role key, server-only (Paddle webhook and view tracking). |
+| `VIEW_IP_HASH_SECRET` | HMAC secret for hashing visitor IPs and signing heartbeat tokens (`openssl rand -hex 32`). Never store raw IPs. |
 | `PADDLE_ENV` | `sandbox` while testing, empty for production. |
 | `PADDLE_API_KEY` | Paddle server-side API key. |
 | `PADDLE_LIFETIME_PRICE_ID` / `PADDLE_MONTHLY_PRICE_ID` | Catalog price IDs ($7 lifetime, $4/month). |
@@ -134,6 +135,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - The checkout is created server-side (`createProCheckout`); `profile_id` travels in `custom_data` so the webhook knows which account to activate.
 - Visitor IPs are **never stored**: only an HMAC-SHA256 hash (`ip_hash`), used solely for rate limiting. City/country come from a best-effort lookup against `ipwho.is` (skipped for private/local IPs) and the owner's own visits are ignored.
 - The tracking endpoint is rate-limited (10 views per hashed IP per 60s) via the `security definer` function `count_recent_views`, so anonymous visitors can't be abused to flood the table.
+- Public pages accept an optional `?ref=<company>` attribution. Visible time is reported every 10 seconds through an HMAC-signed heartbeat; the server caps increases against elapsed time and performs updates with the service role, without exposing a public `UPDATE` policy.
 
 ### Security notes
 

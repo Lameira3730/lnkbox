@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
 import { Field } from "@/components/editor/ui";
 import { SectionCard } from "@/components/editor/SectionCard";
@@ -19,53 +20,59 @@ export function ProfileSection({
   step,
   accentColor,
 }: ProfileSectionProps) {
+  const t = useTranslations("Editor");
+
   return (
-    <SectionCard step={step} title="Profile" description="Top information of your CV.">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Full name">
+    <SectionCard
+      step={step}
+      title={t("sections.profile.title")}
+      description={t("sections.profile.description")}
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Field label={t("sections.profile.fullName")} className="sm:col-span-2 lg:col-span-2">
           <Input
             value={value.fullName}
             onChange={(e) => onChange({ fullName: e.target.value })}
-            placeholder="Jane Doe"
+            placeholder={t("sections.profile.fullNamePlaceholder")}
           />
         </Field>
-        <Field label="Professional title">
+        <Field label={t("sections.profile.professionalTitle")} className="sm:col-span-2 lg:col-span-1">
           <Input
             value={value.headline}
             onChange={(e) => onChange({ headline: e.target.value })}
-            placeholder="Software Engineer"
+            placeholder={t("sections.profile.professionalTitlePlaceholder")}
           />
         </Field>
-        <Field label="Location">
+        <Field label={t("sections.profile.location")} className="sm:col-span-2 lg:col-span-2">
           <Input
             value={value.location}
             onChange={(e) => onChange({ location: e.target.value })}
-            placeholder="Lisbon, Portugal"
+            placeholder={t("sections.profile.locationPlaceholder")}
           />
         </Field>
-        <Field label="Contact email">
+        <Field label={t("sections.profile.email")} className="sm:col-span-2 lg:col-span-2">
           <Input
             type="email"
             value={value.email}
             onChange={(e) => onChange({ email: e.target.value })}
-            placeholder="maria@example.com"
+            placeholder={t("sections.profile.emailPlaceholder")}
           />
         </Field>
-        <Field label="Phone">
+        <Field label={t("sections.profile.phone")} className="sm:col-span-2 lg:col-span-1">
           <Input
             value={value.phone}
             onChange={(e) => onChange({ phone: e.target.value })}
-            placeholder="+1 555 000 0000"
+            placeholder={t("sections.profile.phonePlaceholder")}
           />
         </Field>
-        <Field label="Website">
+        <Field label={t("sections.profile.website")} className="sm:col-span-2 lg:col-span-2">
           <Input
             value={value.website}
             onChange={(e) => onChange({ website: e.target.value })}
-            placeholder="https://..."
+            placeholder={t("sections.profile.websitePlaceholder")}
           />
         </Field>
-        <Field label="Profile photo">
+        <Field label={t("sections.profile.photo")} className="sm:col-span-2 lg:col-span-1">
           <PhotoPicker
             value={value.photoUrl}
             onChange={(url) => onChange({ photoUrl: url })}

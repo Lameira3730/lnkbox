@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SectionCard, type SectionControls } from "../SectionCard";
 
 interface SkillsSectionProps {
@@ -16,6 +17,8 @@ export function SkillsSection({
   step,
   cardControls,
 }: SkillsSectionProps) {
+  const t = useTranslations("Editor.sections.skills");
+
   function update(index: number, value: string) {
     const next = [...items];
     next[index] = value;
@@ -33,12 +36,14 @@ export function SkillsSection({
   return (
     <SectionCard
       step={step}
-      title="Skills"
-      description="Technical and personal skills."
+      title={t("title")}
+      description={t("description")}
       {...(cardControls ?? {})}
     >
       {items.length === 0 && (
-        <p className="text-sm text-stone-400 dark:text-stone-500">No skills yet.</p>
+        <p className="text-sm text-stone-400 dark:text-stone-500">
+          {t("empty")}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         {items.map((skill, index) => (
@@ -50,12 +55,12 @@ export function SkillsSection({
               value={skill}
               onChange={(e) => update(index, e.target.value)}
               className="w-28 bg-transparent text-stone-700 focus:outline-none dark:text-stone-300"
-              placeholder="e.g. React"
+              placeholder={t("placeholder")}
             />
             <button
               type="button"
               onClick={() => remove(index)}
-              aria-label="Remove skill"
+              aria-label={t("removeAria")}
               className="text-stone-400 transition-colors hover:text-red-600 dark:text-stone-500 dark:hover:text-red-400"
             >
               <X className="h-3.5 w-3.5" />
@@ -69,7 +74,7 @@ export function SkillsSection({
         className="inline-flex items-center gap-1.5 self-start rounded-md border border-dashed border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-900 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-stone-100"
       >
         <Plus className="h-4 w-4" />
-        Add skill
+        {t("add")}
       </button>
     </SectionCard>
   );

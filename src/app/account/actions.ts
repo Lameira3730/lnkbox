@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { routing } from "@/i18n/routing";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -72,7 +73,10 @@ export async function uploadProfilePhoto(formData: FormData) {
  * and the `auth.users` row — the `on delete cascade` on `profiles.id` then
  * removes the CV row, all in a single transaction.
  */
-export async function deleteAccount() {
+export async function deleteAccount(localeInput: string) {
+  const locale =
+    routing.locales.find((candidate) => candidate === localeInput) ??
+    routing.defaultLocale;
   const supabase = await createClient();
 
   const {
@@ -114,5 +118,5 @@ export async function deleteAccount() {
     }
   }
 
-  redirect("/");
+  redirect(`/${locale}`);
 }

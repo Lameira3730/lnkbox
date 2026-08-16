@@ -3,14 +3,16 @@
 import React, { type CSSProperties, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { formatDateLabel } from "@/lib/date";
+import { getCvLabels, getCvLanguageName, type CvLabels } from "@/lib/cv-i18n";
+import { formatDateRange } from "@/lib/date";
 import { resolvePdfColors } from "@/lib/pdf-colors";
-import type { CustomEntry, CvData, PdfSettings, PdfTemplate, SectionOrderEntry } from "@/types/database";
+import type { CustomEntry, CvData, CvLocale, PdfSettings, PdfTemplate, SectionOrderEntry } from "@/types/database";
 
 interface AtsPdfPreviewProps {
   cv: CvData;
   username: string;
   settings: PdfSettings;
+  cvLocale: CvLocale;
   photoSource?: string | null;
 }
 
@@ -34,13 +36,15 @@ function displayUrl(value: string): string {
   return value.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
-function dateRange(start?: string, end?: string, current?: boolean): string {
-  return [formatDateLabel(start), current ? "Present" : formatDateLabel(end)]
-    .filter(Boolean)
-    .join(" — ");
-}
-
-function PreviewMarkdown({ text, showLinks }: { text: string; showLinks: boolean }) {
+function PreviewMarkdown({
+  text,
+  showLinks,
+  labels,
+}: {
+  text: string;
+  showLinks: boolean;
+  labels: CvLabels["atsPdf"];
+}) {
   return (
     <div className="ats-preview-markdown">
       <ReactMarkdown
@@ -54,7 +58,7 @@ function PreviewMarkdown({ text, showLinks }: { text: string; showLinks: boolean
               <span>{children}</span>
             );
           },
-          img: ({ alt }) => <span>[Image: {alt || "untitled"}]</span>,
+          img: ({ alt }) => <span>[{labels.image}: {alt || labels.untitled}]</span>,
         }}
       >
         {text}
@@ -63,7 +67,7 @@ function PreviewMarkdown({ text, showLinks }: { text: string; showLinks: boolean
   );
 }
 
-function EntryHeader({ title, dates }: { title: string; dates?: string }) {
+function EntryHeader({ title, dates }: { title: string; dates?: string | null }) {
   return (
     <div className="ats-entry-header">
       <strong>{title}</strong>
@@ -80,24 +84,18 @@ function customEntryHasContent(entry: CustomEntry): boolean {
   return Boolean(entry.title.trim() || entry.subtitle?.trim() || entry.description?.trim());
 }
 
-function sectionTitle(cv: CvData, entry: SectionOrderEntry): string {
+function sectionTitle(cv: CvData, entry: SectionOrderEntry, labels: CvLabels): string {
   if (typeof entry !== "string") {
-    return cv.customSections.find((section) => section.id === entry.custom)?.title.trim() || "Custom section";
+    return cv.customSections.find((section) => section.id === entry.custom)?.title.trim() || labels.customSection;
   }
-  const titles = {
-    about: "About",
-    languages: "Languages",
-    experience: "Experience",
-    skills: "Skills",
-    projects: "Projects",
-    education: "Education",
-  };
-  return entry === "identity" ? "" : titles[entry];
+  return entry === "identity" ? "" : labels.sections[entry];
 }
 
 function SectionContent({
   entry,
   cv,
+  cvLocale,
+  labels,
   showLinks,
   template,
   hideTitle = false,
@@ -105,6 +103,8 @@ function SectionContent({
 }: {
   entry: SectionOrderEntry;
   cv: CvData;
+  cvLocale: CvLocale;
+  labels: CvLabels;
   showLinks: boolean;
   template: PdfTemplate;
   hideTitle?: boolean;
@@ -122,43 +122,43 @@ function SectionContent({
         <div className="ats-timeline-meta">{item.subtitle?.trim() ? <div className="ats-muted ats-detail">{item.subtitle}</div> : null}</div>
         <div className="ats-timeline-content">
           {item.title.trim() ? <EntryHeader title={item.title} /> : null}
-          {item.description?.trim() ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}
+          {item.description?.trim() ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}
         </div>
       </div>
     ) : (
       <div key={item.id} className="ats-entry">
         {item.title.trim() ? <strong>{item.title}</strong> : null}
         {item.subtitle?.trim() ? <div className="ats-muted ats-detail">{item.subtitle}</div> : null}
-        {item.description?.trim() ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}
+        {item.description?.trim() ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}
       </div>
     ));
   } else {
     if (entry === "identity") return null;
     switch (entry) {
       case "about":
-        content = <PreviewMarkdown text={cv.about} showLinks={showLinks} />;
+        content = <PreviewMarkdown text={cv.about} showLinks={showLinks} labels={labels.atsPdf} />;
         break;
       case "skills":
         content = compactGrid ? <div className="ats-grid-list">{cv.skills.map((skill, index) => <div key={`${skill}-${index}`} className="ats-grid-cell">• {skill}</div>)}</div> : <div>{cv.skills.join("  •  ")}</div>;
         break;
       case "languages":
-        content = <div className={compactGrid ? "ats-grid-list" : undefined}>{cv.languages.map((language) => <div key={language.id} className={compactGrid ? "ats-grid-cell" : "ats-entry"}><strong>{language.name}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</div>;
+        content = <div className={compactGrid ? "ats-grid-list" : undefined}>{cv.languages.map((language) => <div key={language.id} className={compactGrid ? "ats-grid-cell" : "ats-entry"}><strong>{getCvLanguageName(language.code, language.name, cvLocale)}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</div>;
         break;
       case "experience":
         content = cv.experience.map((item) => timeline ? (
           <div key={item.id} className="ats-timeline-entry-row">
             <div className="ats-timeline-meta">
-              <div className="ats-muted ats-detail">{dateRange(item.startDate, item.endDate, item.current)}</div>
+              <div className="ats-muted ats-detail">{formatDateRange(item.startDate, item.endDate, item.current, cvLocale)}</div>
               {item.company && item.company !== item.role ? <div className="ats-metadata-item">{item.company}</div> : null}
               {item.location ? showLinks ? <a className="ats-link ats-metadata-item" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`} target="_blank" rel="noreferrer">{item.location}</a> : <div className="ats-metadata-item">{item.location}</div> : null}
             </div>
-            <div className="ats-timeline-content"><EntryHeader title={item.role || item.company} />{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}</div>
+            <div className="ats-timeline-content"><EntryHeader title={item.role || item.company} />{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}</div>
           </div>
         ) : (
           <div key={item.id} className="ats-entry">
-            <EntryHeader title={item.role || item.company} dates={dateRange(item.startDate, item.endDate, item.current)} />
+            <EntryHeader title={item.role || item.company} dates={formatDateRange(item.startDate, item.endDate, item.current, cvLocale)} />
             {item.company || item.location ? <div className="ats-metadata">{item.company && item.company !== item.role ? <span className="ats-metadata-item">{item.company}</span> : null}{item.location ? showLinks ? <a className="ats-link ats-metadata-item" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`} target="_blank" rel="noreferrer">{item.location}</a> : <span className="ats-metadata-item">{item.location}</span> : null}</div> : null}
-            {item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}
+            {item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}
           </div>
         ));
         break;
@@ -171,13 +171,13 @@ function SectionContent({
                 {showLinks && url ? <a className="ats-link ats-metadata-item" href={url} target="_blank" rel="noreferrer">{displayUrl(url)}</a> : null}
                 {project.tech?.length ? <div className="ats-muted ats-detail">{project.tech.join(", ")}</div> : null}
               </div>
-              <div className="ats-timeline-content"><EntryHeader title={project.name} />{project.description ? <PreviewMarkdown text={project.description} showLinks={showLinks} /> : null}</div>
+              <div className="ats-timeline-content"><EntryHeader title={project.name} />{project.description ? <PreviewMarkdown text={project.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}</div>
             </div>
           ) : (
             <div key={project.id} className="ats-entry">
               <div className="ats-entry-header"><strong>{project.name}</strong>{showLinks && url ? <a className="ats-link ats-muted ats-detail ats-dates" href={url} target="_blank" rel="noreferrer">{displayUrl(url)}</a> : null}</div>
               {project.tech?.length ? <div className="ats-muted ats-detail">{project.tech.join(", ")}</div> : null}
-              {project.description ? <PreviewMarkdown text={project.description} showLinks={showLinks} /> : null}
+              {project.description ? <PreviewMarkdown text={project.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}
             </div>
           );
         });
@@ -185,18 +185,18 @@ function SectionContent({
       case "education":
         content = cv.education.map((item) => timeline ? (
           <div key={item.id} className="ats-timeline-entry-row">
-            <div className="ats-timeline-meta"><div className="ats-muted ats-detail">{dateRange(item.startDate, item.endDate)}</div>{item.institution && item.institution !== item.degree ? <div className="ats-metadata-item">{item.institution}</div> : null}</div>
-            <div className="ats-timeline-content"><EntryHeader title={item.degree || item.institution} />{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}</div>
+            <div className="ats-timeline-meta"><div className="ats-muted ats-detail">{formatDateRange(item.startDate, item.endDate, item.current, cvLocale)}</div>{item.institution && item.institution !== item.degree ? <div className="ats-metadata-item">{item.institution}</div> : null}</div>
+            <div className="ats-timeline-content"><EntryHeader title={item.degree || item.institution} />{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}</div>
           </div>
         ) : (
-          <div key={item.id} className="ats-entry"><EntryHeader title={item.degree || item.institution} dates={dateRange(item.startDate, item.endDate)} />{item.institution && item.institution !== item.degree ? <div className="ats-metadata"><span className="ats-metadata-item">{item.institution}</span></div> : null}{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} /> : null}</div>
+          <div key={item.id} className="ats-entry"><EntryHeader title={item.degree || item.institution} dates={formatDateRange(item.startDate, item.endDate, item.current, cvLocale)} />{item.institution && item.institution !== item.degree ? <div className="ats-metadata"><span className="ats-metadata-item">{item.institution}</span></div> : null}{item.description ? <PreviewMarkdown text={item.description} showLinks={showLinks} labels={labels.atsPdf} /> : null}</div>
         ));
         break;
     }
   }
 
   if (bare) return <div>{content}</div>;
-  return <section className={`ats-section${entry === "about" ? " ats-about" : ""}`}>{!hideTitle ? <h2>{sectionTitle(cv, entry)}</h2> : null}{content}</section>;
+  return <section className={`ats-section${entry === "about" ? " ats-about" : ""}`}>{!hideTitle ? <h2>{sectionTitle(cv, entry, labels)}</h2> : null}{content}</section>;
 }
 
 function hasContent(cv: CvData, entry: SectionOrderEntry): boolean {
@@ -218,8 +218,10 @@ export function AtsPdfPreview({
   cv,
   username,
   settings,
+  cvLocale,
   photoSource = null,
 }: AtsPdfPreviewProps) {
+  const labels = getCvLabels(cvLocale);
   const profile = cv.profile;
   const name = profile.fullName.trim() || username;
   const website = safeHttpUrl(profile.website);
@@ -298,6 +300,8 @@ export function AtsPdfPreview({
       key={sectionKey(entry)}
       entry={entry}
       cv={cv}
+      cvLocale={cvLocale}
+      labels={labels}
       showLinks={settings.showLinks}
       template={settings.template}
       {...options}
@@ -321,9 +325,9 @@ export function AtsPdfPreview({
   ) : null;
   const extractedGrid = (
     <div className="ats-extracted-grid">
-      {hasContacts ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">Contacts</h2>{contacts("ats-extracted-contacts")}</section> : null}
-      {hasSkills ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">Skills</h2><div className="ats-grid-list">{cv.skills.map((skill, index) => <div key={`${skill}-${index}`} className="ats-grid-cell">• {skill}</div>)}</div></section> : null}
-      {hasLanguages ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">Languages</h2>{cv.languages.map((language) => <div key={language.id}><strong>{language.name}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
+      {hasContacts ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">{labels.contacts}</h2>{contacts("ats-extracted-contacts")}</section> : null}
+      {hasSkills ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">{labels.sections.skills}</h2><div className="ats-grid-list">{cv.skills.map((skill, index) => <div key={`${skill}-${index}`} className="ats-grid-cell">• {skill}</div>)}</div></section> : null}
+      {hasLanguages ? <section className="ats-extracted-cell"><h2 className="ats-extracted-title">{labels.sections.languages}</h2>{cv.languages.map((language) => <div key={language.id}><strong>{getCvLanguageName(language.code, language.name, cvLocale)}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
     </div>
   );
   const compactSections: ReactNode[] = [];
@@ -340,9 +344,9 @@ export function AtsPdfPreview({
   const aboutEntry = orderedSections.find((entry) => entry === "about");
   const studioRail = hasContacts || hasSkills || hasLanguages ? (
     <aside className={`ats-studio-intro-rail${aboutEntry ? "" : " ats-studio-intro-rail-only"}`}>
-      {hasContacts ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">Contacts</h2>{contacts("ats-studio-contacts")}</section> : null}
-      {hasSkills ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">Skills</h2>{cv.skills.map((skill, index) => <div key={`${skill}-${index}`}>• {skill}</div>)}</section> : null}
-      {hasLanguages ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">Languages</h2>{cv.languages.map((language) => <div key={language.id}><strong>{language.name}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
+      {hasContacts ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">{labels.contacts}</h2>{contacts("ats-studio-contacts")}</section> : null}
+      {hasSkills ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">{labels.sections.skills}</h2>{cv.skills.map((skill, index) => <div key={`${skill}-${index}`}>• {skill}</div>)}</section> : null}
+      {hasLanguages ? <section className="ats-studio-intro-entry"><h2 className="ats-studio-intro-label">{labels.sections.languages}</h2>{cv.languages.map((language) => <div key={language.id}><strong>{getCvLanguageName(language.code, language.name, cvLocale)}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
     </aside>
   ) : null;
   const identity = (
@@ -370,16 +374,16 @@ export function AtsPdfPreview({
       <article
         className={`ats-preview-page ats-template-${settings.template} mx-auto min-h-[70.1875rem] w-[49.625rem] shrink-0 bg-white text-left shadow-md`}
         style={previewStyle}
-        aria-label="ATS PDF preview"
+        aria-label={labels.atsPdf.previewAria}
       >
         {identity}
         {settings.template === "sidebar" ? (
           hasContacts || hasSkills || hasLanguages ? (
             <div className="ats-sidebar-body-row">
               <aside className="ats-sidebar-body-left">
-                {hasContacts ? <section className="ats-sidebar-section"><h2>Contacts</h2>{contacts("ats-sidebar-contacts")}</section> : null}
-                {hasSkills ? <section className="ats-sidebar-section"><h2>Skills</h2>{cv.skills.map((skill, index) => <div key={`${skill}-${index}`}>• {skill}</div>)}</section> : null}
-                {hasLanguages ? <section className="ats-sidebar-section"><h2>Languages</h2>{cv.languages.map((language) => <div key={language.id}><strong>{language.name}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
+                {hasContacts ? <section className="ats-sidebar-section"><h2>{labels.contacts}</h2>{contacts("ats-sidebar-contacts")}</section> : null}
+                {hasSkills ? <section className="ats-sidebar-section"><h2>{labels.sections.skills}</h2>{cv.skills.map((skill, index) => <div key={`${skill}-${index}`}>• {skill}</div>)}</section> : null}
+                {hasLanguages ? <section className="ats-sidebar-section"><h2>{labels.sections.languages}</h2>{cv.languages.map((language) => <div key={language.id}><strong>{getCvLanguageName(language.code, language.name, cvLocale)}</strong>{language.level ? ` — ${language.level}` : ""}</div>)}</section> : null}
               </aside>
               <main className="ats-sidebar-body-main">{mainSections.map((entry) => section(entry))}</main>
             </div>
@@ -396,9 +400,9 @@ export function AtsPdfPreview({
           </>
         ) : settings.template === "compact-grid" ? compactSections : orderedSections.map((entry) => section(entry))}
 
-        <footer>Page 1 preview</footer>
+        <footer>{labels.atsPdf.pagePreview}</footer>
       </article>
-      <p className="ats-preview-notice">The preview is approximate, final pagination may vary, and parsers may interpret columns in different orders.</p>
+      <p className="ats-preview-notice">{labels.atsPdf.previewNotice}</p>
 
       <style jsx global>{`
         .ats-preview-page {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { useTranslations } from "next-intl";
 import Cropper, { type Area } from "react-easy-crop";
 import { Image as ImageIcon } from "lucide-react";
 import { uploadProfilePhoto } from "@/app/account/actions";
@@ -51,6 +52,7 @@ async function getCroppedBlob(
 }
 
 export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) {
+  const t = useTranslations("Editor");
   const inputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -65,7 +67,7 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError("Choose an image file.");
+      setError(t("photo.invalidFile"));
       return;
     }
 
@@ -96,13 +98,13 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
       formData.append("photo", file);
       const result = await uploadProfilePhoto(formData);
       if (result.error) {
-        setError(result.error);
+        setError(t("photo.uploadError"));
       } else if (result.url) {
         onChange(result.url);
         closeCrop();
       }
     } catch {
-      setError("Failed to process the image.");
+      setError(t("photo.processError"));
     } finally {
       setIsUploading(false);
     }
@@ -121,7 +123,7 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
         {value ? (
           <img
             src={value}
-            alt="Profile photo"
+            alt={t("photo.alt")}
             className="h-24 w-24 shrink-0 rounded-sm border border-stone-200 object-cover dark:border-stone-700"
           />
         ) : (
@@ -134,11 +136,11 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
             variant="outline"
             onClick={() => inputRef.current?.click()}
           >
-            {value ? "Change photo" : "Choose photo"}
+            {value ? t("photo.change") : t("photo.choose")}
           </Button>
           {value && (
             <Button variant="outline" onClick={() => onChange("")}>
-              Remove
+              {t("actions.remove")}
             </Button>
           )}
         </div>
@@ -149,7 +151,9 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
       {cropSrc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4">
           <div className="w-full max-w-md border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-            <h3 className="font-serif text-lg text-stone-900 dark:text-stone-100">Crop photo</h3>
+            <h3 className="font-serif text-lg text-stone-900 dark:text-stone-100">
+              {t("photo.cropTitle")}
+            </h3>
             <div className="relative mt-4 h-64 w-full overflow-hidden border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
               <Cropper
                 image={cropSrc}
@@ -162,7 +166,7 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
               />
             </div>
             <label className="mt-4 block text-sm text-stone-600 dark:text-stone-400">
-              Zoom
+              {t("photo.zoom")}
               <input
                 type="range"
                 min={1}
@@ -176,14 +180,14 @@ export function PhotoPicker({ value, onChange, accentColor }: PhotoPickerProps) 
             {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="outline" onClick={closeCrop} disabled={isUploading}>
-                Cancel
+                {t("actions.cancel")}
               </Button>
               <Button
                 accentColor={accentColor}
                 onClick={applyCrop}
                 disabled={isUploading}
               >
-                {isUploading ? "Uploading…" : "Apply"}
+                {isUploading ? t("photo.uploading") : t("actions.apply")}
               </Button>
             </div>
           </div>

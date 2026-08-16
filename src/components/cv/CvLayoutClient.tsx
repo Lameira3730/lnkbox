@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Columns2, GripVertical, Rows2 } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   defaultSectionSide,
   entryId,
   mergeCvData,
   normalizeSectionOrder,
   type CvData,
+  type CvLocale,
   type SectionOrderEntry,
   type SectionSide,
 } from "@/types/database";
@@ -25,10 +26,12 @@ interface CvLayoutClientProps {
     accent_color: string;
     cv_data: CvData;
   };
+  cvLocale: CvLocale;
 }
 
-export function CvLayoutClient({ profile }: CvLayoutClientProps) {
+export function CvLayoutClient({ profile, cvLocale }: CvLayoutClientProps) {
   const router = useRouter();
+  const t = useTranslations("Editor");
   const cv = mergeCvData(profile.cv_data);
   const customIds = cv.customSections.map((s) => s.id);
 
@@ -44,7 +47,7 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
   const [overId, setOverId] = useState<string | null>(null);
   const [overPos, setOverPos] = useState<"before" | "after">("after");
   const [columnOver, setColumnOver] = useState<SectionSide | "one" | null>(null);
-  const [view, setView] = useState<"two" | "one">("two");
+  const [view, setView] = useState<"two" | "one">(cv.viewMode === "one" ? "one" : "two");
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -158,10 +161,14 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
     setStatus("saving");
     setError(null);
     startTransition(async () => {
-      const result = await saveLayout({ sectionOrder: order, sectionLayout: side });
+      const result = await saveLayout({
+        sectionOrder: order,
+        sectionLayout: side,
+        viewMode: view,
+      });
       if (result?.error) {
         setStatus("error");
-        setError(result.error);
+        setError(t("status.error"));
         return;
       }
       router.replace(`/p/${profile.username}`);
@@ -218,6 +225,7 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
                 cv={cv}
                 entry={entry}
                 accent={accent}
+                cvLocale={cvLocale}
                 action={
                   <GripVertical
                     className="h-4 w-4 shrink-0 text-stone-400 dark:text-stone-500"
@@ -242,14 +250,14 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
               LnkBox
             </span>
             <span className="rounded-sm border border-stone-200 bg-stone-50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-              Layout mode
+              {t("layout.mode")}
             </span>
           </div>
           <div className="flex items-center gap-3">
             <p className="hidden font-mono text-xs text-stone-500 lg:block dark:text-stone-400">
               {view === "two"
-                ? "Drag the boxes to reorder them or move them between columns"
-                : "Drag the boxes to reorder them"}
+                ? t("layout.twoColumnHelp")
+                : t("layout.oneColumnHelp")}
             </p>
           </div>
         </div>
@@ -292,8 +300,8 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
               type="button"
               onClick={() => setView("two")}
               aria-pressed={view === "two"}
-              aria-label="Two columns"
-              title="Two columns"
+              aria-label={t("layout.twoColumns")}
+              title={t("layout.twoColumns")}
               className={`rounded-sm p-1.5 transition-colors ${
                 view === "two"
                   ? ""
@@ -311,8 +319,8 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
               type="button"
               onClick={() => setView("one")}
               aria-pressed={view === "one"}
-              aria-label="One column"
-              title="One column"
+              aria-label={t("layout.oneColumn")}
+              title={t("layout.oneColumn")}
               className={`rounded-sm p-1.5 transition-colors ${
                 view === "one"
                   ? ""
@@ -332,7 +340,7 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
               href="/account/editor"
               className="inline-flex items-center justify-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:text-stone-100"
             >
-              Cancel
+              {t("actions.cancel")}
             </Link>
             <button
               type="button"
@@ -344,7 +352,7 @@ export function CvLayoutClient({ profile }: CvLayoutClientProps) {
                 color: contrastTextColor(accent),
               }}
             >
-              {status === "saving" ? "Saving…" : "Done"}
+              {status === "saving" ? t("status.saving") : t("layout.done")}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import type { CvData } from "@/types/database";
+import { accessibleLinkColor } from "@/lib/color";
 
 export function initials(name: string) {
   return name

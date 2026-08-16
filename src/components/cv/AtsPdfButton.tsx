@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { FileDown } from "lucide-react";
 import { savePdfSettings } from "@/app/auth/actions";
 import { ProUpgradeModal } from "@/components/pro/ProUpgradeModal";
+import { getCvLabels, type CvLabels } from "@/lib/cv-i18n";
 import { resolvePdfColors } from "@/lib/pdf-colors";
 import {
   DEFAULT_PDF_CUSTOM_ACCENT,
@@ -14,6 +15,7 @@ import {
   isPdfHexColor,
   normalizePdfSettings,
   type CvData,
+  type CvLocale,
   type PdfSettings,
 } from "@/types/database";
 
@@ -24,6 +26,7 @@ const AtsPdfPreview = dynamic(
 
 interface AtsPdfButtonProps {
   cv: CvData;
+  cvLocale: CvLocale;
   username: string;
   isPro: boolean;
   compact?: boolean;
@@ -62,33 +65,39 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function loadPhotoAsDataUrl(url: string): Promise<string> {
+async function loadPhotoAsDataUrl(
+  url: string,
+  labels: CvLabels["atsPdf"]
+): Promise<string> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error("Profile photo request failed.");
+  if (!response.ok) throw new Error(labels.photoRequestFailed);
 
   const blob = await response.blob();
   if (!blob.type.startsWith("image/")) {
-    throw new Error("Profile photo is not a supported image.");
+    throw new Error(labels.unsupportedPhoto);
   }
 
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") resolve(reader.result);
-      else reject(new Error("Profile photo could not be read."));
+      else reject(new Error(labels.unreadablePhoto));
     };
-    reader.onerror = () => reject(new Error("Profile photo could not be read."));
+    reader.onerror = () => reject(new Error(labels.unreadablePhoto));
     reader.readAsDataURL(blob);
   });
 }
 
 export function AtsPdfButton({
   cv,
+  cvLocale,
   username,
   isPro,
   compact,
   onSettingsSaved,
 }: AtsPdfButtonProps) {
+  const cvLabels = getCvLabels(cvLocale);
+  const labels = cvLabels.atsPdf;
   const initialSettings = normalizePdfSettings(cv.pdfSettings);
   const [busy, setBusy] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -142,7 +151,7 @@ export function AtsPdfButton({
 
   const ensurePhoto = useCallback(async (): Promise<string> => {
     const url = cv.profile.photoUrl;
-    if (!url) throw new Error("Add a profile photo before including it in the PDF.");
+    if (!url) throw new Error(labels.addPhotoBeforePdf);
 
     if (photoCacheRef.current?.url !== url) {
       photoCacheRef.current = { url, source: null, promise: null };
@@ -154,7 +163,7 @@ export function AtsPdfButton({
 
     setPhotoLoading(true);
     setPhotoError(null);
-    cache.promise = loadPhotoAsDataUrl(url)
+    cache.promise = loadPhotoAsDataUrl(url, labels)
       .then((source) => {
         if (photoCacheRef.current?.url === url) {
           photoCacheRef.current.source = source;
@@ -165,7 +174,7 @@ export function AtsPdfButton({
       .catch((photoLoadError) => {
         if (photoCacheRef.current?.url === url) {
           photoCacheRef.current.promise = null;
-          setPhotoError("The profile photo could not be loaded. Disable it or try again.");
+          setPhotoError(labels.photoLoadFailed);
         }
         throw photoLoadError;
       })
@@ -173,7 +182,7 @@ export function AtsPdfButton({
         if (photoCacheRef.current?.url === url) setPhotoLoading(false);
       });
     return cache.promise;
-  }, [cv.profile.photoUrl]);
+  }, [cv.profile.photoUrl, labels]);
 
   useEffect(() => {
     if (configOpen && draftSettings.includePhoto && cv.profile.photoUrl) {
@@ -214,7 +223,7 @@ export function AtsPdfButton({
 
   async function generatePdf() {
     if (customHexInvalid) {
-      setError("Enter a valid 6-digit hex colour (e.g. #587184).");
+      setError(labels.invalidHexError);
       return;
     }
     setBusy(true);
@@ -222,7 +231,7 @@ export function AtsPdfButton({
     try {
       const result = await savePdfSettings(draftSettings);
       if ("error" in result) {
-        setError(result.error ?? "Could not save PDF settings.");
+        setError(labels.saveSettingsFailed);
         return;
       }
 
@@ -236,7 +245,7 @@ export function AtsPdfButton({
         try {
           resolvedPhotoSource = await ensurePhoto();
         } catch {
-          setError("The profile photo could not be loaded. Disable it or try again.");
+          setError(labels.photoLoadFailed);
           return;
         }
       }
@@ -248,6 +257,7 @@ export function AtsPdfButton({
       const blob = await pdf(
         <AtsPdfDocument
           cv={cv}
+          cvLocale={cvLocale}
           username={username}
           settings={normalized}
           photoSource={resolvedPhotoSource}
@@ -257,12 +267,8 @@ export function AtsPdfButton({
       downloadBlob(blob, safeFilename(cv.profile.fullName.trim() || username));
       setConfigOpen(false);
       window.setTimeout(() => triggerRef.current?.focus(), 0);
-    } catch (generationError) {
-      setError(
-        generationError instanceof Error
-          ? generationError.message
-          : "Unable to generate the PDF. Please try again."
-      );
+    } catch {
+      setError(labels.generationFailed);
     } finally {
       setBusy(false);
     }
@@ -282,7 +288,7 @@ export function AtsPdfButton({
         }
       >
         <FileDown className="h-3.5 w-3.5" aria-hidden />
-        {busy ? "Preparing…" : "ATS PDF"}
+        {busy ? labels.preparing : labels.trigger}
       </button>
 
       <ProUpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
@@ -330,16 +336,16 @@ export function AtsPdfButton({
             <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:overflow-hidden">
               <div className="min-h-0 overflow-y-auto p-6">
                 <h2 id="ats-pdf-title" className="font-serif text-2xl text-stone-900 dark:text-stone-100">
-                  Download ATS PDF
+                  {labels.title}
                 </h2>
                 <p id="ats-pdf-description" className="mt-2 text-sm text-stone-500 dark:text-stone-400">
-                  The preview is approximate, final pagination may vary, and parsers may interpret columns in different orders.
+                  {labels.previewNotice}
                 </p>
 
                 <div className="mt-5 space-y-4">
                   <fieldset className={fieldsetClass} disabled={busy}>
                     <legend className="px-1 text-sm font-medium text-stone-900 dark:text-stone-100">
-                      Template
+                      {labels.template}
                     </legend>
                     <div className="grid grid-cols-2 gap-2">
                       {PDF_TEMPLATE_OPTIONS.map((template) => {
@@ -368,13 +374,13 @@ export function AtsPdfButton({
                             />
                             <span className="flex items-center gap-2">
                               <span className={`h-3 w-3 shrink-0 rounded-sm ${template.swatch}`} aria-hidden />
-                              <span className="text-xs font-semibold text-stone-900 dark:text-stone-100">{template.name}</span>
+                              <span className="text-xs font-semibold text-stone-900 dark:text-stone-100">{cvLabels.templateNames[template.id]}</span>
                             </span>
                             <span className={`mt-1.5 inline-flex rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${riskClass}`}>
-                              {template.ats.label}
+                              {cvLabels.atsRiskLabels[template.ats.risk]}
                             </span>
                             <span className="mt-1 block text-[11px] leading-4 text-stone-500 dark:text-stone-400">
-                              {template.description}
+                              {cvLabels.templateDescriptions[template.id]}
                             </span>
                           </label>
                         );
@@ -382,14 +388,14 @@ export function AtsPdfButton({
                     </div>
                     {showTemplateNotice ? (
                       <p className="px-0.5 text-[11px] leading-4 text-stone-500 dark:text-stone-400">
-                        {selectedTemplate.ats.notice}
+                        {cvLabels.templateAtsNotices[selectedTemplate.id]}
                       </p>
                     ) : null}
                   </fieldset>
 
                   <fieldset className={fieldsetClass} disabled={busy}>
                     <legend className="px-1 text-sm font-medium text-stone-900 dark:text-stone-100">
-                      Colour palette
+                      {labels.colourPalette}
                     </legend>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {PDF_PALETTE_OPTIONS.map((palette) => {
@@ -426,10 +432,10 @@ export function AtsPdfButton({
                               ))}
                             </span>
                             <span className="mt-1.5 block text-xs font-semibold text-stone-900 dark:text-stone-100">
-                              {palette.name}
+                              {cvLabels.paletteNames[palette.id]}
                             </span>
                             <span className="mt-1 block text-[11px] leading-4 text-stone-500 dark:text-stone-400">
-                              {palette.description}
+                              {cvLabels.paletteDescriptions[palette.id]}
                             </span>
                           </label>
                         );
@@ -442,7 +448,7 @@ export function AtsPdfButton({
                             htmlFor="pdf-custom-accent"
                             className="text-xs font-medium text-stone-900 dark:text-stone-100"
                           >
-                            Accent colour
+                            {labels.accentColour}
                           </label>
                           <input
                             id="pdf-custom-accent"
@@ -458,7 +464,7 @@ export function AtsPdfButton({
                             placeholder={DEFAULT_PDF_CUSTOM_ACCENT}
                             maxLength={7}
                             spellCheck={false}
-                            aria-label="Custom accent colour hex value"
+                            aria-label={labels.customAccentAria}
                             aria-invalid={customHexInvalid}
                             onChange={(event) => handleCustomAccentChange(event.target.value)}
                             disabled={busy}
@@ -471,7 +477,7 @@ export function AtsPdfButton({
                         </div>
                         {customHexInvalid ? (
                           <p role="alert" className="text-[11px] leading-4 text-red-600 dark:text-red-400">
-                            Enter a valid 6-digit hex colour, e.g. {DEFAULT_PDF_CUSTOM_ACCENT}.
+                            {labels.invalidHex(DEFAULT_PDF_CUSTOM_ACCENT)}
                           </p>
                         ) : null}
                       </div>
@@ -481,10 +487,10 @@ export function AtsPdfButton({
                   <div className="rounded-md border border-stone-200 p-4 dark:border-stone-700">
                     <div className="flex items-center justify-between gap-3">
                       <label htmlFor="pdf-text-size" className="text-sm font-medium text-stone-900 dark:text-stone-100">
-                        Text size
+                        {labels.textSize}
                       </label>
                       <output htmlFor="pdf-text-size" className="text-sm tabular-nums text-stone-500 dark:text-stone-400">
-                        {draftSettings.textSize.toFixed(1)} pt
+                        {labels.points(draftSettings.textSize.toFixed(1))}
                       </output>
                     </div>
                     <input
@@ -494,7 +500,7 @@ export function AtsPdfButton({
                       max={10.5}
                       step={0.1}
                       value={draftSettings.textSize}
-                      aria-valuetext={`${draftSettings.textSize.toFixed(1)} points`}
+                      aria-valuetext={labels.points(draftSettings.textSize.toFixed(1))}
                       disabled={busy}
                       onChange={(event) => setDraftSettings((current) => ({
                         ...current,
@@ -515,7 +521,7 @@ export function AtsPdfButton({
                           showLinks: event.target.checked,
                         }))}
                       />
-                      Show links
+                      {labels.showLinks}
                     </label>
                     <label className={optionClass}>
                       <input
@@ -527,21 +533,21 @@ export function AtsPdfButton({
                           includePhoto: event.target.checked,
                         }))}
                       />
-                      Include profile photo
+                      {labels.includePhoto}
                     </label>
                     {!cv.profile.photoUrl ? (
                       <p className="text-xs text-stone-500 dark:text-stone-400">
-                        Add or crop a photo in the Profile section first.
+                        {labels.addPhotoFirst}
                       </p>
                     ) : null}
                     {draftSettings.includePhoto && photoLoading ? (
-                      <p className="text-xs text-stone-500 dark:text-stone-400">Loading profile photo…</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">{labels.loadingPhoto}</p>
                     ) : null}
                     {photoError ? (
                       <p role="alert" className="text-xs text-red-600 dark:text-red-400">{photoError}</p>
                     ) : null}
                     <p className="text-xs text-stone-500 dark:text-stone-400">
-                      Photos can reduce ATS compatibility and may be inappropriate in some regions.
+                      {labels.photoCompatibilityWarning}
                     </p>
                   </div>
                 </div>
@@ -559,6 +565,7 @@ export function AtsPdfButton({
                   username={username}
                   settings={draftSettings}
                   photoSource={draftSettings.includePhoto ? photoSource : null}
+                  cvLocale={cvLocale}
                 />
               </div>
             </div>
@@ -571,7 +578,7 @@ export function AtsPdfButton({
                 disabled={busy}
                 className="rounded-md border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 disabled:opacity-60 dark:border-stone-700 dark:text-stone-300"
               >
-                Cancel
+                {labels.cancel}
               </button>
               <button
                 type="button"
@@ -579,7 +586,7 @@ export function AtsPdfButton({
                 disabled={busy || customHexInvalid}
                 className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900"
               >
-                {busy ? "Preparing…" : "Download PDF"}
+                {busy ? labels.preparing : labels.download}
               </button>
             </div>
           </div>

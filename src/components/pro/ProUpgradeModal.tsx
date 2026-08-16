@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { createProCheckout, type ProPlan } from "@/app/pro/actions";
 import { Button } from "@/components/ui/Button";
 
@@ -9,12 +10,13 @@ interface ProUpgradeModalProps {
   onClose: () => void;
 }
 
-const PLANS: { value: ProPlan; label: string; price: string }[] = [
-  { value: "monthly", label: "Monthly", price: "$4/mo" },
-  { value: "lifetime", label: "Lifetime", price: "$7" },
+const PLANS: { value: ProPlan; labelKey: "monthly" | "lifetime"; price: string }[] = [
+  { value: "monthly", labelKey: "monthly", price: "$4/mo" },
+  { value: "lifetime", labelKey: "lifetime", price: "$7" },
 ];
 
 export function ProUpgradeModal({ open, onClose }: ProUpgradeModalProps) {
+  const t = useTranslations("Pro");
   const [plan, setPlan] = useState<ProPlan>("lifetime");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -60,10 +62,10 @@ export function ProUpgradeModal({ open, onClose }: ProUpgradeModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <p className="font-mono text-xs uppercase tracking-widest text-stone-500 dark:text-stone-400">
-          LnkBox Pro
+          {t("modal.eyebrow")}
         </p>
         <h2 className="mt-1 font-serif text-2xl text-stone-900 dark:text-stone-100">
-          Go Pro — from $4/month
+          {t("modal.title")}
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-2" role="radiogroup">
           {PLANS.map((option) => {
@@ -81,7 +83,9 @@ export function ProUpgradeModal({ open, onClose }: ProUpgradeModalProps) {
                     : "border-stone-300 bg-white text-stone-700 hover:border-stone-400 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600"
                 }`}
               >
-                <span className="text-sm font-medium">{option.label}</span>
+                <span className="text-sm font-medium">
+                  {t(`modal.plans.${option.labelKey}`)}
+                </span>
                 <span
                   className={`font-mono text-[11px] uppercase tracking-widest ${
                     active
@@ -96,22 +100,22 @@ export function ProUpgradeModal({ open, onClose }: ProUpgradeModalProps) {
           })}
         </div>
         <ul className="mt-4 flex flex-col gap-2 text-sm text-stone-600 dark:text-stone-400">
-          <li>· ATS-friendly PDF export of your CV</li>
-          <li>· Full analytics dashboard (views, devices, locations)</li>
+          <li>· {t("features.pdfExport")}</li>
+          <li>· {t("features.analytics")}</li>
         </ul>
         {error && (
           <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>
         )}
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("modal.cancel")}
           </Button>
           <Button onClick={handleCheckout} disabled={isPending}>
             {isPending
-              ? "Opening…"
+              ? t("opening")
               : plan === "monthly"
-                ? "Get Pro — $4/mo"
-                : "Get Pro — $7"}
+                ? t("cta.monthly")
+                : t("cta.lifetime")}
           </Button>
         </div>
       </div>

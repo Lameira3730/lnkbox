@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -12,13 +12,13 @@ export function useItemList<T extends { id: string }>(
   sort?: (a: T, b: T) => number
 ) {
   const [items, setItems] = useState<T[]>(initial);
+  const itemsRef = useRef(items);
 
   function commit(updater: (prev: T[]) => T[]) {
-    setItems((prev) => {
-      const next = updater(prev);
-      onChange?.(next);
-      return next;
-    });
+    const next = updater(itemsRef.current);
+    itemsRef.current = next;
+    setItems(next);
+    onChange?.(next);
   }
 
   function add(newItem: T) {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useItemList, newId } from "../useItemList";
 import { Field, ItemCard, AddButton } from "../ui";
 import { SectionCard, type SectionControls } from "../SectionCard";
@@ -35,14 +36,13 @@ function parseGitHubUrl(url: string): { owner: string; repo: string } | null {
 
 async function fetchGithubRepo(
   owner: string,
-  repo: string
+  repo: string,
+  errors: { notFound: string; requestFailed: string }
 ): Promise<{ description: string; languages: string[] }> {
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
   if (!res.ok) {
     throw new Error(
-      res.status === 404
-        ? "Repository not found."
-        : "GitHub request failed. Try again."
+      res.status === 404 ? errors.notFound : errors.requestFailed
     );
   }
   const data = await res.json();
@@ -71,6 +71,7 @@ export function ProjectsSection({
   step,
   cardControls,
 }: ProjectsSectionProps) {
+  const t = useTranslations("Editor.sections.projects");
   const { items: list, add, update, remove, move } = useItemList(
     items,
     onChange
@@ -93,7 +94,11 @@ export function ProjectsSection({
     try {
       const { description, languages } = await fetchGithubRepo(
         github.owner,
-        github.repo
+        github.repo,
+        {
+          notFound: t("repositoryNotFound"),
+          requestFailed: t("githubError"),
+        }
       );
       update(item.id, {
         name: item.name || github.repo,
@@ -104,8 +109,7 @@ export function ProjectsSection({
     } catch (err) {
       setFetchError({
         id: item.id,
-        message:
-          err instanceof Error ? err.message : "GitHub request failed.",
+        message: err instanceof Error ? err.message : t("githubError"),
       });
     } finally {
       setFetchingId(null);
@@ -115,8 +119,8 @@ export function ProjectsSection({
   return (
     <SectionCard
       step={step}
-      title="Projects"
-      description="Personal or professional projects."
+      title={t("title")}
+      description={t("description")}
       {...(cardControls ?? {})}
     >
       {list.map((item, index) => {
@@ -124,25 +128,25 @@ export function ProjectsSection({
         return (
           <ItemCard
             key={item.id}
-            title={item.name || "New project"}
+            title={item.name || t("newItem")}
             index={index}
             total={list.length}
             onRemove={() => remove(item.id)}
             onMove={(direction) => move(item.id, direction)}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Name">
+              <Field label={t("name")}>
                 <Input
                   value={item.name}
                   onChange={(e) => update(item.id, { name: e.target.value })}
-                  placeholder="Project name"
+                  placeholder={t("namePlaceholder")}
                 />
               </Field>
-              <Field label="URL">
+              <Field label={t("url")}>
                 <Input
                   value={item.url ?? ""}
                   onChange={(e) => update(item.id, { url: e.target.value })}
-                  placeholder="https://github.com/owner/repo"
+                  placeholder={t("urlPlaceholder")}
                 />
                 {github && (
                   <button
@@ -152,7 +156,7 @@ export function ProjectsSection({
                     className="inline-flex items-center justify-center gap-1.5 rounded-md border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-stone-100"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    {fetchingId === item.id ? "Fetching…" : "Fetch from GitHub"}
+                    {fetchingId === item.id ? t("fetching") : t("fetchGithub")}
                   </button>
                 )}
                 {fetchError?.id === item.id && (
@@ -161,17 +165,17 @@ export function ProjectsSection({
                   </p>
                 )}
               </Field>
-              <Field label="Description">
+              <Field label={t("itemDescription")}>
                 <Textarea
                   value={item.description ?? ""}
                   onChange={(e) =>
                     update(item.id, { description: e.target.value })
                   }
                   rows={3}
-                  placeholder="Brief description..."
+                  placeholder={t("descriptionPlaceholder")}
                 />
               </Field>
-              <Field label="Technologies (comma separated)">
+              <Field label={t("technologies")}>
                 <Input
                   value={techDrafts[item.id] ?? item.tech?.join(", ") ?? ""}
                   onChange={(e) => {
@@ -187,7 +191,7 @@ export function ProjectsSection({
                         .filter(Boolean),
                     });
                   }}
-                  placeholder="React, Node, Supabase"
+                  placeholder={t("technologiesPlaceholder")}
                 />
               </Field>
             </div>
@@ -195,7 +199,7 @@ export function ProjectsSection({
         );
       })}
       <AddButton onClick={() => add({ id: newId(), name: "" })}>
-        Add project
+        {t("add")}
       </AddButton>
     </SectionCard>
   );

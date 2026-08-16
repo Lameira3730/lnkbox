@@ -1,3 +1,13 @@
+export const CV_LOCALES = ["pt", "en", "es", "fr", "de"] as const;
+
+export type CvLocale = (typeof CV_LOCALES)[number];
+
+export function isCvLocale(value: unknown): value is CvLocale {
+  return (
+    typeof value === "string" && CV_LOCALES.includes(value as CvLocale)
+  );
+}
+
 export interface ProfileData {
   fullName: string;
   headline: string;
@@ -33,6 +43,7 @@ export interface EducationItem {
   institution: string;
   startDate?: string;
   endDate?: string;
+  current?: boolean;
   description?: string;
 }
 
@@ -319,6 +330,7 @@ export function mergeCvData(raw?: Partial<CvData> | null): CvData {
     sectionOrder: normalizeSectionOrder(raw?.sectionOrder, customIds),
     sectionLayout: normalizeSectionLayout(raw?.sectionLayout, customIds),
     pdfSettings: normalizePdfSettings(raw?.pdfSettings),
+    viewMode: raw?.viewMode === "one" ? "one" : "two",
   };
 }
 
@@ -335,6 +347,8 @@ export interface CvData {
   /** Which column each section id renders in. Absent ids use defaultSectionSide. */
   sectionLayout: Record<string, SectionSide>;
   pdfSettings: PdfSettings;
+  /** Layout mode for the public page: "two" columns (default) or "one" column. */
+  viewMode?: "one" | "two";
 }
 
 export interface Profile {
@@ -342,6 +356,7 @@ export interface Profile {
   username: string;
   full_name?: string;
   accent_color: string;
+  cv_locale: CvLocale;
   cv_data: CvData;
   updated_at: string;
   /** Whether the account has an active Pro license. */
@@ -370,4 +385,5 @@ export const defaultCvData: CvData = {
   sectionOrder: DEFAULT_SECTION_ORDER,
   sectionLayout: {},
   pdfSettings: defaultPdfSettings,
+  viewMode: "two",
 };

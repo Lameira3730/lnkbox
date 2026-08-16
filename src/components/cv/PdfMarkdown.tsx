@@ -39,6 +39,8 @@ export interface PdfMarkdownStyles {
 interface PdfMarkdownProps {
   text: string;
   styles: PdfMarkdownStyles;
+  imageLabel: string;
+  untitledLabel: string;
   showLinks?: boolean;
 }
 
@@ -54,11 +56,11 @@ function safeHttpUrl(value?: string): string | null {
   }
 }
 
-function nodeText(node: Content | Root): string {
+function nodeText(node: Content | Root, imageLabel: string): string {
   if ("value" in node && typeof node.value === "string") return node.value;
-  if (node.type === "image") return node.alt || "Image";
+  if (node.type === "image") return node.alt || imageLabel;
   if ("children" in node && Array.isArray(node.children)) {
-    return node.children.map((child) => nodeText(child)).join("");
+    return node.children.map((child) => nodeText(child, imageLabel)).join("");
   }
   return "";
 }
@@ -67,7 +69,9 @@ function inlineNodes(
   nodes: PhrasingContent[],
   styles: PdfMarkdownStyles,
   keyPrefix: string,
-  showLinks: boolean
+  showLinks: boolean,
+  imageLabel: string,
+  untitledLabel: string
 ): ReactNode[] {
   return nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`;
@@ -77,19 +81,19 @@ function inlineNodes(
       case "strong":
         return (
           <Text key={key} style={styles.strong}>
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "emphasis":
         return (
           <Text key={key} style={styles.emphasis}>
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "delete":
         return (
           <Text key={key} style={styles.strikethrough}>
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "inlineCode":
@@ -102,7 +106,7 @@ function inlineNodes(
         return "\n";
       case "link": {
         const href = safeHttpUrl(node.url);
-        const content = inlineNodes(node.children, styles, key, showLinks);
+        const content = inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel);
         return showLinks && href ? (
           <Link key={key} src={href} style={styles.link}>
             {content}
@@ -112,34 +116,36 @@ function inlineNodes(
         );
       }
       case "image":
-        return <Text key={key}>[Image: {node.alt || "untitled"}]</Text>;
+        return <Text key={key}>[{imageLabel}: {node.alt || untitledLabel}]</Text>;
       case "linkReference":
         return (
           <Text key={key}>
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "imageReference":
-        return <Text key={key}>[Image: {node.alt || "untitled"}]</Text>;
+        return <Text key={key}>[{imageLabel}: {node.alt || untitledLabel}]</Text>;
       case "html":
         return node.value.replace(/<[^>]*>/g, " ");
       case "footnoteReference":
         return <Text key={key}>[{node.label || node.identifier}]</Text>;
       default:
-        return <Text key={key}>{nodeText(node)}</Text>;
+        return <Text key={key}>{nodeText(node, imageLabel)}</Text>;
     }
   });
 }
 
-function tableCellText(cell: TableCell): string {
-  return nodeText(cell).replace(/\s+/g, " ").trim();
+function tableCellText(cell: TableCell, imageLabel: string): string {
+  return nodeText(cell, imageLabel).replace(/\s+/g, " ").trim();
 }
 
 function listItemContent(
   item: ListItem,
   styles: PdfMarkdownStyles,
   keyPrefix: string,
-  showLinks: boolean
+  showLinks: boolean,
+  imageLabel: string,
+  untitledLabel: string
 ): ReactNode[] {
   const result: ReactNode[] = [];
   item.children.forEach((child, index) => {
@@ -148,13 +154,13 @@ function listItemContent(
       result.push(
         <Text key={key} style={styles.listText}>
           {item.checked === true ? "[x] " : item.checked === false ? "[ ] " : ""}
-          {inlineNodes(child.children, styles, key, showLinks)}
+          {inlineNodes(child.children, styles, key, showLinks, imageLabel, untitledLabel)}
         </Text>
       );
     } else if (child.type === "list") {
-      result.push(renderList(child, styles, key, showLinks, 1));
+      result.push(renderList(child, styles, key, showLinks, imageLabel, untitledLabel, 1));
     } else {
-      result.push(...renderBlocks([child], styles, key, showLinks));
+      result.push(...renderBlocks([child], styles, key, showLinks, imageLabel, untitledLabel));
     }
   });
   return result;
@@ -165,6 +171,8 @@ function renderList(
   styles: PdfMarkdownStyles,
   key: string,
   showLinks: boolean,
+  imageLabel: string,
+  untitledLabel: string,
   depth = 0
 ): ReactNode {
   const start = list.start ?? 1;
@@ -176,7 +184,7 @@ function renderList(
             {list.ordered ? `${start + index}.` : "•"}
           </Text>
           <View style={styles.listText}>
-            {listItemContent(item, styles, `${key}-${index}`, showLinks)}
+            {listItemContent(item, styles, `${key}-${index}`, showLinks, imageLabel, untitledLabel)}
           </View>
         </View>
       ))}
@@ -188,7 +196,9 @@ function renderBlocks(
   nodes: Array<RootContent | BlockContent>,
   styles: PdfMarkdownStyles,
   keyPrefix: string,
-  showLinks: boolean
+  showLinks: boolean,
+  imageLabel: string,
+  untitledLabel: string
 ): ReactNode[] {
   return nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`;
@@ -196,7 +206,7 @@ function renderBlocks(
       case "paragraph":
         return (
           <Text key={key} style={styles.paragraph}>
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "heading":
@@ -208,15 +218,15 @@ function renderBlocks(
               node.depth > 2 ? styles.markdownSmallHeading : {},
             ]}
           >
-            {inlineNodes(node.children, styles, key, showLinks)}
+            {inlineNodes(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </Text>
         );
       case "list":
-        return renderList(node, styles, key, showLinks);
+        return renderList(node, styles, key, showLinks, imageLabel, untitledLabel);
       case "blockquote":
         return (
           <View key={key} style={styles.blockquote}>
-            {renderBlocks(node.children, styles, key, showLinks)}
+            {renderBlocks(node.children, styles, key, showLinks, imageLabel, untitledLabel)}
           </View>
         );
       case "code":
@@ -232,7 +242,7 @@ function renderBlocks(
           <View key={key} style={styles.table}>
             {node.children.map((row, rowIndex) => (
               <Text key={`${key}-${rowIndex}`} style={styles.tableRow}>
-                {row.children.map(tableCellText).join(" | ")}
+                {row.children.map((cell) => tableCellText(cell, imageLabel)).join(" | ")}
               </Text>
             ))}
           </View>
@@ -249,14 +259,24 @@ function renderBlocks(
       default:
         return (
           <Text key={key} style={styles.paragraph}>
-            {nodeText(node)}
+            {nodeText(node, imageLabel)}
           </Text>
         );
     }
   });
 }
 
-export function PdfMarkdown({ text, styles, showLinks = false }: PdfMarkdownProps) {
+export function PdfMarkdown({
+  text,
+  styles,
+  imageLabel,
+  untitledLabel,
+  showLinks = false,
+}: PdfMarkdownProps) {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(text) as Root;
-  return <View>{renderBlocks(tree.children, styles, "markdown", showLinks)}</View>;
+  return (
+    <View>
+      {renderBlocks(tree.children, styles, "markdown", showLinks, imageLabel, untitledLabel)}
+    </View>
+  );
 }

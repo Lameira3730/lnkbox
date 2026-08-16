@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { createProCheckout, type ProPlan } from "@/app/pro/actions";
 import { Button } from "@/components/ui/Button";
 
@@ -16,10 +17,11 @@ export function PricingCta({
   signedIn: boolean;
   plan: ProPlan;
 }) {
+  const t = useTranslations("Pro");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const label = plan === "monthly" ? "Get Pro — $4/mo" : "Get Pro — $7";
+  const label = plan === "monthly" ? t("cta.monthly") : t("cta.lifetime");
 
   if (!signedIn) {
     return (
@@ -53,7 +55,7 @@ export function PricingCta({
   return (
     <div className="flex flex-col gap-2">
       <Button onClick={handleCheckout} disabled={isPending}>
-        {isPending ? "Opening…" : label}
+        {isPending ? t("opening") : label}
       </Button>
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>

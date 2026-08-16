@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useItemList, newId } from "../useItemList";
 import { Field, ItemCard, AddButton } from "../ui";
 import { SectionCard, type SectionControls } from "../SectionCard";
@@ -22,6 +23,7 @@ export function CustomSectionCard({
   step,
   cardControls,
 }: CustomSectionCardProps) {
+  const t = useTranslations("Editor.sections.custom");
   const { items: entries, add, update, remove, move } = useItemList(
     section.entries,
     (entries) => onChange({ ...section, entries })
@@ -30,52 +32,52 @@ export function CustomSectionCard({
   return (
     <SectionCard
       step={step}
-      title={section.title || "Custom section"}
-      description="A custom section with its own entries."
+      title={section.title || t("title")}
+      description={t("description")}
       {...(cardControls ?? {})}
       onRemove={onRemove}
     >
-      <Field label="Section title">
+      <Field label={t("sectionTitle")}>
         <Input
           value={section.title}
           onChange={(e) => onChange({ ...section, title: e.target.value })}
-          placeholder="Languages"
+          placeholder={t("sectionTitlePlaceholder")}
         />
       </Field>
 
       {entries.map((entry, index) => (
         <ItemCard
           key={entry.id}
-          title={entry.title || "New entry"}
+          title={entry.title || t("newItem")}
           index={index}
           total={entries.length}
           onRemove={() => remove(entry.id)}
           onMove={(direction) => move(entry.id, direction)}
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Title">
+            <Field label={t("entryTitle")}>
               <Input
                 value={entry.title}
                 onChange={(e) => update(entry.id, { title: e.target.value })}
-                placeholder="Portuguese"
+                placeholder={t("entryTitlePlaceholder")}
               />
             </Field>
-            <Field label="Subtitle">
+            <Field label={t("subtitle")}>
               <Input
                 value={entry.subtitle ?? ""}
                 onChange={(e) => update(entry.id, { subtitle: e.target.value })}
-                placeholder="Native"
+                placeholder={t("subtitlePlaceholder")}
               />
             </Field>
             <div className="sm:col-span-2">
-              <Field label="Description">
+              <Field label={t("itemDescription")}>
                 <Textarea
                   value={entry.description ?? ""}
                   onChange={(e) =>
                     update(entry.id, { description: e.target.value })
                   }
                   rows={3}
-                  placeholder="Optional details..."
+                  placeholder={t("descriptionPlaceholder")}
                 />
               </Field>
             </div>
@@ -84,7 +86,7 @@ export function CustomSectionCard({
       ))}
 
       <AddButton onClick={() => add({ id: newId(), title: "" })}>
-        Add entry
+        {t("add")}
       </AddButton>
     </SectionCard>
   );

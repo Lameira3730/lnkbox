@@ -2,15 +2,13 @@ import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   type CvData,
+  type CvLocale,
   type SectionOrderEntry,
 } from "@/types/database";
 import { Markdown } from "@/components/cv/Markdown";
 import { contrastTextColor } from "@/lib/color";
-
-export function formatRange(start?: string, end?: string, current?: boolean) {
-  const parts = [start, current ? "Present" : end].filter(Boolean);
-  return parts.length ? parts.join(" — ") : null;
-}
+import { formatDateRange } from "@/lib/date";
+import { getCvLabels, getCvLanguageName } from "@/lib/cv-i18n";
 
 export function Section({
   title,
@@ -68,18 +66,21 @@ interface SectionBoxProps {
   cv: CvData;
   entry: SectionOrderEntry;
   accent: string;
+  cvLocale: CvLocale;
   action?: ReactNode;
 }
 
 /** Renders one CV section box (built-in or custom) for the given order entry. */
-export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
+export function SectionBox({ cv, entry, accent, cvLocale, action }: SectionBoxProps) {
+  const labels = getCvLabels(cvLocale);
+
   if (typeof entry !== "string") {
     const custom = cv.customSections.find((s) => s.id === entry.custom);
     if (!custom) return null;
     return (
       <Section
         key={custom.id}
-        title={custom.title || "Custom section"}
+        title={custom.title || labels.customSection}
         action={action}
       >
         <ul className="flex flex-col gap-6">
@@ -108,13 +109,13 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
   switch (entry) {
     case "about":
       return (
-        <Section key="about" title="About" action={action}>
+        <Section key="about" title={labels.sections.about} action={action}>
           <Markdown accent={accent}>{cv.about}</Markdown>
         </Section>
       );
     case "skills":
       return (
-        <Section key="skills" title="Skills" action={action}>
+        <Section key="skills" title={labels.sections.skills} action={action}>
           <div className="flex flex-wrap gap-1.5">
             {cv.skills.map((skill) => (
               <span
@@ -134,7 +135,7 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
       );
     case "languages":
       return (
-        <Section key="languages" title="Languages" action={action}>
+        <Section key="languages" title={labels.sections.languages} action={action}>
           <ul className="flex flex-wrap gap-2">
             {cv.languages.map((lang) => (
               <li
@@ -142,7 +143,7 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
                 className="flex w-fit items-baseline gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-3 py-1.5 dark:border-stone-800 dark:bg-stone-900"
               >
                 <span className="text-sm font-medium text-stone-900 dark:text-stone-100">
-                  {lang.name}
+                  {getCvLanguageName(lang.code, lang.name, cvLocale)}
                 </span>
                 {lang.level && (
                   <span className="font-mono text-xs text-stone-500 dark:text-stone-400">
@@ -156,13 +157,14 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
       );
     case "experience":
       return (
-        <Section key="experience" title="Experience" action={action}>
+        <Section key="experience" title={labels.sections.experience} action={action}>
           <ul className="flex flex-col gap-6">
             {cv.experience.map((item) => {
-              const range = formatRange(
+              const range = formatDateRange(
                 item.startDate,
                 item.endDate,
-                item.current
+                item.current,
+                cvLocale
               );
               return (
                 <li
@@ -195,7 +197,7 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
       );
     case "projects":
       return (
-        <Section key="projects" title="Projects" action={action}>
+        <Section key="projects" title={labels.sections.projects} action={action}>
           <ul className="flex flex-col gap-6">
             {cv.projects.map((project) => (
               <li key={project.id} className="flex flex-col gap-1">
@@ -212,8 +214,8 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open project ${project.name}`}
-                      style={{ color: accent }}
+                      aria-label={labels.openProject(project.name)}
+                      style={{ color: 'var(--accent-color, ' + accent + ')' }}
                     >
                       <ArrowUpRight className="h-4 w-4" aria-hidden />
                     </a>
@@ -243,10 +245,15 @@ export function SectionBox({ cv, entry, accent, action }: SectionBoxProps) {
       );
     case "education":
       return (
-        <Section key="education" title="Education" action={action}>
+        <Section key="education" title={labels.sections.education} action={action}>
           <ul className="flex flex-col gap-6">
             {cv.education.map((item) => {
-              const range = formatRange(item.startDate, item.endDate);
+              const range = formatDateRange(
+                item.startDate,
+                item.endDate,
+                item.current,
+                cvLocale
+              );
               return (
                 <li
                   key={item.id}

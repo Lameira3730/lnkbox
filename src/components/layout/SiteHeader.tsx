@@ -30,8 +30,8 @@ export async function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/85 backdrop-blur-sm dark:border-stone-800 dark:bg-stone-950/85">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
+    <header className="sticky top-0 z-[10000] border-b border-stone-200 bg-white/85 backdrop-blur-sm dark:border-stone-800 dark:bg-stone-950/85">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-6 sm:px-10 lg:px-16">
         <Wordmark />
         <SiteNav
           user={

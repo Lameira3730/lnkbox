@@ -1,68 +1,28 @@
-import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { CvPage } from "@/components/cv/CvPage";
-import { CvLayoutClient } from "@/components/cv/CvLayoutClient";
-import { Watermark } from "@/components/Watermark";
-import { mergeCvData } from "@/types/database";
-import type { CvData } from "@/types/database";
+import { redirect } from "next/navigation";
+import { routing } from "@/i18n/routing";
 
-export const dynamic = "force-dynamic";
+type SearchParams = Record<string, string | string[] | undefined>;
 
-export default async function PublicCvPage({
+export default async function LegacyPublicCvPage({
   params,
   searchParams,
 }: {
   params: Promise<{ username: string }>;
-  searchParams: Promise<{ layout?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   const { username } = await params;
-  const { layout } = await searchParams;
-  const supabase = await createClient();
+  const query = new URLSearchParams();
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, username, full_name, accent_color, cv_data")
-    .eq("username", username)
-    .maybeSingle();
-
-  if (error || !data) {
-    notFound();
-  }
-
-  // Merge com os defaults para tolerar cv_data incompletos na BD
-  const cv_data = mergeCvData(data.cv_data as Partial<CvData> | null | undefined);
-
-  const profile = {
-    id: data.id,
-    username: data.username,
-    full_name: data.full_name,
-    accent_color: data.accent_color ?? "#3b82f6",
-    cv_data,
-  };
-
-  // ?layout=1 opens the drag-to-arrange layout mode — only for the owner.
-  if (layout === "1") {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (user) {
-      const { data: ownProfile } = await supabase
-        .from("profiles")
-        .select("username")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (ownProfile?.username === data.username) {
-        return <CvLayoutClient profile={profile} />;
-      }
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => query.append(key, item));
+    } else if (value !== undefined) {
+      query.append(key, value);
     }
   }
 
-  return (
-    <>
-      <Watermark username={profile.username} />
-      <CvPage profile={profile} />
-    </>
-  );
+  const queryString = query.toString();
+  const destination = `/${routing.defaultLocale}/p/${encodeURIComponent(username)}`;
+
+  redirect(queryString ? `${destination}?${queryString}` : destination);
 }

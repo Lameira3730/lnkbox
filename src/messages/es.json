@@ -1,0 +1,455 @@
+{
+  "Metadata": {
+    "description": "Crea y comparte tu CV o perfil público en una sola página con LnkBox."
+  },
+  "Global": {
+    "footer": {
+      "terms": "Términos",
+      "privacy": "Privacidad"
+    },
+    "homeLabel": "Ir a la página de inicio",
+    "language": "Idioma",
+    "nav": {
+      "pricing": "Precios",
+      "signIn": "Iniciar sesión",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú"
+    },
+    "theme": {
+      "switchToLight": "Cambiar al modo claro",
+      "switchToDark": "Cambiar al modo oscuro"
+    },
+    "mobileBanner": {
+      "text": "El diseño podría no ser ideal. Cambie a 'Sitio de escritorio' en su navegador para visualizarlo mejor.",
+      "close": "Cerrar aviso"
+    },
+    "account": {
+      "menuLabel": "Menú de la cuenta",
+      "dashboard": "Panel",
+      "editCv": "Editar CV",
+      "analytics": "Estadísticas",
+      "signOut": "Cerrar sesión"
+    }
+  },
+  "Landing": {
+    "hero": {
+      "eyebrow": "Tu perfil, en una sola página",
+      "title": "Un CV sencillo de crear y fácil de compartir",
+      "description": "Crea un perfil público que refleje quién eres. Organiza el contenido por cajas, elige tu color y modo, y comparte un único enlace.",
+      "howItWorksCta": "Cómo funciona",
+      "imageAlt": "Vista previa de un perfil público creado con LnkBox"
+    },
+    "createCta": "Crear mi LnkBox",
+    "features": {
+      "eyebrow": "Todo lo esencial",
+      "title": "Tu experiencia, presentada a tu manera",
+      "items": {
+        "onePage": {
+          "title": "Todo en una página",
+          "description": "Reúne tu experiencia, proyectos y enlaces en un perfil público claro y accesible."
+        },
+        "boxedContent": {
+          "title": "Contenido por cajas",
+          "description": "Añade, edita y organiza cajas para construir un CV que se adapte a tu trayectoria."
+        },
+        "yourColor": {
+          "title": "Tu color y tu modo",
+          "description": "Personaliza el color de acento y elige entre modo claro y oscuro."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Así de fácil",
+      "title": "De cero a publicado en tres pasos",
+      "items": {
+        "createAccount": {
+          "title": "Crea tu cuenta",
+          "description": "Regístrate para reservar tu espacio y empezar a crear tu perfil."
+        },
+        "fillBoxes": {
+          "title": "Rellena tus cajas",
+          "description": "Añade tu experiencia, formación, proyectos y cualquier otro contenido relevante."
+        },
+        "shareLink": {
+          "title": "Comparte tu enlace",
+          "description": "Publica tu perfil y envía un único enlace a quien quieras."
+        }
+      }
+    },
+    "cta": {
+      "title": "Tu próxima oportunidad puede empezar aquí",
+      "description": "Crea hoy mismo un perfil público claro, personal y fácil de compartir."
+    }
+  },
+  "Login": {
+    "eyebrow": "Tu perfil te espera",
+    "title": "Inicia sesión en LnkBox",
+    "description": "Accede a tu cuenta para crear, editar y compartir tu CV.",
+    "form": {
+      "redirecting": "Redirigiendo…",
+      "checkEmailTitle": "Revisa tu correo",
+      "checkEmailDescription": "Te hemos enviado un enlace para iniciar sesión. Ábrelo para continuar.",
+      "title": "Bienvenido",
+      "subtitle": "Elige cómo quieres continuar.",
+      "continueGithub": "Continuar con GitHub",
+      "continueGoogle": "Continuar con Google",
+      "or": "o",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "sending": "Enviando…",
+      "sendLink": "Enviar enlace de acceso"
+    }
+  },
+  "Pricing": {
+    "features": {
+      "publicProfile": "Perfil público en una página",
+      "editor": "Editor de contenido por cajas",
+      "accentColor": "Color de acento personalizado",
+      "colorMode": "Modos claro y oscuro",
+      "everythingFree": "Todas las funciones gratuitas",
+      "pdfExport": "Exportación a PDF",
+      "analytics": "Estadísticas del perfil"
+    },
+    "eyebrow": "Planes sencillos",
+    "title": "Empieza gratis y mejora cuando lo necesites",
+    "description": "Crear, editar y compartir tu perfil es gratis. Pro añade exportación a PDF y estadísticas con un plan mensual o vitalicio.",
+    "free": {
+      "name": "Gratis",
+      "subtitle": "Todo lo necesario para crear y compartir tu perfil.",
+      "accountCta": "Ir a mi cuenta",
+      "createCta": "Crear perfil gratis"
+    },
+    "monthly": {
+      "tag": "Pro mensual",
+      "subtitle": "Funciones Pro con una suscripción mensual."
+    },
+    "lifetime": {
+      "tag": "Pro vitalicio",
+      "subtitle": "Funciones Pro con un único pago."
+    },
+    "paymentNote": "Los pagos se procesan de forma segura a través de Paddle, nuestro merchant of record."
+  },
+  "Pro": {
+    "cta": {
+      "monthly": "Elegir Pro mensual",
+      "lifetime": "Elegir Pro vitalicio"
+    },
+    "opening": "Abriendo el pago seguro…",
+    "modal": {
+      "eyebrow": "Mejora tu perfil",
+      "title": "Elige tu plan Pro",
+      "plans": {
+        "monthly": "Mensual",
+        "lifetime": "Vitalicio"
+      },
+      "cancel": "Cancelar"
+    },
+    "features": {
+      "pdfExport": "Exporta tu CV a PDF",
+      "analytics": "Consulta las estadísticas de visitas"
+    },
+    "upgradeBanner": {
+      "title": "Saca más partido a tu perfil con Pro",
+      "description": "Exporta tu CV a PDF y descubre cómo visitan tu perfil.",
+      "cta": "Ver opciones Pro"
+    }
+  },
+  "Account": {
+    "fallbackName": "Tu cuenta",
+    "eyebrow": "Cuenta",
+    "title": "Gestiona tu perfil y tu plan",
+    "plan": {
+      "free": "Plan gratuito",
+      "expires": "Pro hasta el {date}",
+      "lifetime": "Pro vitalicio"
+    },
+    "details": {
+      "title": "Datos de la cuenta",
+      "email": "Correo electrónico",
+      "username": "Nombre de usuario",
+      "name": "Nombre",
+      "accentColor": "Color de acento",
+      "plan": "Plan"
+    },
+    "signOut": "Cerrar sesión",
+    "cv": {
+      "title": "Tu CV",
+      "description": "Edita el contenido de tu perfil, comprueba cómo se ve y consulta sus estadísticas.",
+      "updated": "Actualizado el {date}",
+      "edit": "Editar CV",
+      "viewPublic": "Ver perfil público",
+      "analytics": "Ver estadísticas"
+    },
+    "danger": {
+      "eyebrow": "Zona de peligro",
+      "title": "Eliminar cuenta",
+      "description": "Elimina de forma permanente tu cuenta, tu perfil y los datos asociados. Esta acción no se puede deshacer."
+    },
+    "deleteDialog": {
+      "trigger": "Eliminar mi cuenta",
+      "title": "¿Quieres eliminar tu cuenta?",
+      "description": "Tu cuenta, tu perfil y los datos asociados se eliminarán de forma permanente. Esta acción no se puede deshacer.",
+      "cancel": "Cancelar",
+      "deleting": "Eliminando…",
+      "confirm": "Sí, eliminar mi cuenta",
+      "error": "No se ha podido eliminar la cuenta. Inténtalo de nuevo."
+    }
+  },
+  "NotFound": {
+    "title": "404",
+    "subtitle": "Página no encontrada",
+    "description": "Parece que la página que buscas no existe o ha sido eliminada.",
+    "backHome": "Volver al inicio"
+  },
+  "Legal": {
+    "privacy": {
+      "metadata": {
+        "title": "Política de privacidad",
+        "description": "Información sobre cómo LnkBox recoge, utiliza y protege tus datos personales."
+      },
+      "label": "Privacidad",
+      "title": "Política de privacidad",
+      "lastReviewed": "Última revisión: 13 de agosto de 2026",
+      "sections": {
+        "controller": {
+          "title": "Responsable del tratamiento",
+          "body": "LnkBox es responsable del tratamiento de los datos personales necesarios para ofrecer el servicio. Puedes ponerte en contacto mediante los canales disponibles en el servicio para cualquier cuestión de privacidad."
+        },
+        "data": {
+          "title": "Datos que tratamos",
+          "accountLabel": "Datos de la cuenta:",
+          "accountBody": "tratamos datos como tu correo electrónico, nombre, nombre de usuario e información de autenticación para crear y administrar tu cuenta.",
+          "profileLabel": "Contenido del perfil:",
+          "profileBody": "tratamos la información que añades a tu CV o perfil público, incluidos textos, enlaces, preferencias visuales y archivos que decidas publicar.",
+          "visitsLabel": "Datos de visitas:",
+          "visitsBody": "podemos tratar información técnica y de uso, como fecha, páginas consultadas, dispositivo y ubicación aproximada, para seguridad y estadísticas.",
+          "paymentLabel": "Datos de pago:",
+          "paymentBody": "Paddle gestiona los pagos y la facturación como merchant of record; LnkBox recibe datos de la transacción y del estado del plan, pero no almacena los datos completos de tu tarjeta."
+        },
+        "purposes": {
+          "title": "Finalidades y bases del tratamiento",
+          "serviceLabel": "Prestación del servicio:",
+          "serviceBody": "usamos tus datos para crear y mantener tu cuenta, publicar tu perfil y proporcionar las funciones solicitadas, porque son necesarios para ejecutar el servicio contratado.",
+          "securityLabel": "Seguridad:",
+          "securityBody": "tratamos datos técnicos para prevenir abusos, investigar incidencias y proteger las cuentas y el servicio, sobre la base de nuestros intereses legítimos.",
+          "communicationsLabel": "Comunicaciones:",
+          "communicationsBody": "enviamos mensajes transaccionales y relacionados con la cuenta necesarios para operar el servicio; cualquier comunicación opcional se basa en tu consentimiento cuando sea exigible.",
+          "legalLabel": "Obligaciones legales:",
+          "legalBody": "podemos conservar o comunicar información cuando sea necesario para cumplir obligaciones legales aplicables o responder a solicitudes válidas de autoridades.",
+          "consentLabel": "Consentimiento:",
+          "consentBody": "cuando el tratamiento dependa de tu consentimiento, puedes retirarlo en cualquier momento sin afectar a la licitud del tratamiento previo."
+        },
+        "thirdParties": {
+          "title": "Proveedores y terceros",
+          "supabaseLabel": "Supabase:",
+          "supabaseBody": "proporciona autenticación, base de datos y almacenamiento para las cuentas y los perfiles.",
+          "vercelLabel": "Vercel:",
+          "vercelBody": "aloja y distribuye la aplicación y puede tratar datos técnicos necesarios para prestar el servicio.",
+          "resendLabel": "Resend:",
+          "resendBody": "envía correos electrónicos transaccionales y relacionados con la cuenta.",
+          "paddleLabel": "Paddle:",
+          "paddleBody": "procesa pagos, facturación e impuestos como merchant of record.",
+          "ipwhoisLabel": "ipwho.is:",
+          "ipwhoisBody": "proporciona geolocalización aproximada a partir de la dirección IP para las estadísticas del perfil.",
+          "processors": "Estos proveedores tratan datos según sus propias condiciones y, cuando actúan por cuenta de LnkBox, bajo las salvaguardias contractuales aplicables. Solo compartimos la información necesaria para cada función."
+        },
+        "retention": {
+          "title": "Conservación",
+          "body": "Conservamos los datos mientras tu cuenta esté activa y durante el tiempo razonablemente necesario para prestar el servicio, cumplir obligaciones legales, resolver controversias y prevenir abusos. Al eliminar la cuenta, borramos o anonimizamos los datos, salvo los que debamos conservar legalmente o permanezcan temporalmente en copias de seguridad."
+        },
+        "rights": {
+          "title": "Tus derechos",
+          "body": "Según la normativa aplicable, puedes solicitar acceso, rectificación, supresión, limitación, oposición o portabilidad de tus datos, y retirar el consentimiento cuando corresponda. Para ejercer estos derechos, utiliza los canales de contacto del servicio; podremos pedir información para verificar tu identidad.",
+          "complaint": "También puedes presentar una reclamación ante la autoridad de protección de datos competente de tu lugar de residencia o trabajo."
+        },
+        "cookies": {
+          "title": "Cookies y tecnologías similares",
+          "body": "Usamos cookies o tecnologías similares estrictamente necesarias para la autenticación, la seguridad y el funcionamiento del servicio. Si incorporamos tecnologías opcionales, solicitaremos el consentimiento cuando la ley lo exija."
+        },
+        "transfers": {
+          "title": "Transferencias internacionales",
+          "body": "Algunos proveedores pueden tratar datos fuera de tu país. Cuando sea necesario, aplicamos mecanismos reconocidos por la normativa correspondiente, como decisiones de adecuación o cláusulas contractuales, junto con medidas de protección apropiadas."
+        },
+        "security": {
+          "title": "Seguridad",
+          "body": "Aplicamos medidas técnicas y organizativas razonables para proteger los datos frente a acceso, alteración, pérdida o divulgación no autorizados. Ningún sistema es completamente seguro, por lo que también debes proteger tus credenciales y avisarnos si detectas un uso indebido."
+        },
+        "contact": {
+          "title": "Contacto",
+          "body": "Para preguntas, solicitudes o reclamaciones sobre privacidad, ponte en contacto con LnkBox mediante los canales disponibles en el servicio."
+        }
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "Términos del servicio",
+        "description": "Condiciones aplicables al uso de LnkBox y sus funciones gratuitas y Pro."
+      },
+      "label": "Términos",
+      "title": "Términos del servicio",
+      "lastReviewed": "Última revisión: 13 de agosto de 2026",
+      "sections": {
+        "acceptance": {
+          "title": "Aceptación de los términos",
+          "body": "Al crear una cuenta o utilizar LnkBox, aceptas estos términos y la Política de privacidad. Si utilizas el servicio en nombre de una organización, confirmas que tienes autoridad para obligarla. Si no aceptas estas condiciones, no uses el servicio."
+        },
+        "service": {
+          "title": "El servicio",
+          "body": "LnkBox permite crear, editar y compartir un CV o perfil público en una sola página, organizado por cajas y con opciones de color y modo. Las funciones principales son gratuitas; Pro mensual o vitalicio añade exportación a PDF y estadísticas. Podemos mejorar o modificar funciones siempre que no privemos indebidamente a los usuarios de servicios ya pagados."
+        },
+        "account": {
+          "title": "Tu cuenta",
+          "body": "Debes proporcionar información correcta, mantener seguras tus credenciales y responsabilizarte de la actividad de tu cuenta. Avísanos mediante los canales del servicio si sospechas de un acceso no autorizado. Podemos limitar cuentas que comprometan la seguridad o incumplan estos términos."
+        },
+        "content": {
+          "title": "Tu contenido",
+          "body": "Conservas tus derechos sobre el contenido que publicas. Nos concedes una licencia limitada, no exclusiva y revocable en la medida necesaria para alojarlo, procesarlo, mostrarlo y prestar el servicio. Eres responsable de contar con los derechos y permisos necesarios y de decidir qué información haces pública."
+        },
+        "payments": {
+          "title": "Planes Pro y pagos",
+          "body": "Pro está disponible mediante un plan mensual recurrente o un pago vitalicio para la cuenta adquirente. Los precios y condiciones aplicables se muestran antes de comprar. Paddle procesa los pagos, impuestos y facturas como merchant of record, y sus condiciones también pueden aplicarse a la transacción."
+        },
+        "prohibited": {
+          "title": "Usos prohibidos",
+          "body": "No puedes usar LnkBox para infringir la ley o derechos de terceros, publicar contenido ilícito o dañino, suplantar identidades, distribuir malware, obtener acceso no autorizado, interferir con el servicio, eludir límites de seguridad ni realizar una extracción automatizada abusiva."
+        },
+        "intellectualProperty": {
+          "title": "Propiedad intelectual",
+          "body": "LnkBox, su software, diseño, marca y materiales propios están protegidos por derechos de propiedad intelectual. Estos términos solo te conceden el derecho limitado a utilizar el servicio; no transfieren la titularidad ni permiten copiar, vender o explotar sus componentes fuera de lo autorizado."
+        },
+        "liability": {
+          "title": "Disponibilidad y responsabilidad",
+          "body": "Prestamos el servicio con diligencia razonable, pero no garantizamos que esté siempre disponible, libre de errores ni que asegure resultados profesionales concretos. En la medida permitida por la ley, no respondemos de pérdidas indirectas o imprevisibles. Nada en estos términos excluye responsabilidades que legalmente no puedan limitarse."
+        },
+        "cancellation": {
+          "title": "Cancelación y eliminación",
+          "body": "Puedes cancelar una suscripción mensual para evitar futuras renovaciones y eliminar tu cuenta desde las opciones disponibles. La cancelación no implica por sí sola el reembolso de importes ya cobrados, salvo cuando lo exijan la ley o las condiciones mostradas al comprar. Podemos suspender o cerrar cuentas por incumplimientos graves, informando cuando sea razonablemente posible."
+        },
+        "changes": {
+          "title": "Cambios en estos términos",
+          "body": "Podemos actualizar estos términos para reflejar cambios legales, técnicos o del servicio. Publicaremos la versión revisada y su fecha, y avisaremos de los cambios relevantes cuando corresponda. El uso continuado después de su entrada en vigor implica la aceptación de los nuevos términos."
+        },
+        "law": {
+          "title": "Ley aplicable y conflictos",
+          "body": "Estos términos se interpretan conforme a la legislación obligatoriamente aplicable. Antes de iniciar una reclamación formal, te invitamos a contactar con nosotros para intentar resolverla. Conservas los derechos irrenunciables y las vías de reclamación que te reconozca la normativa de consumo aplicable."
+        },
+        "contact": {
+          "title": "Contacto",
+          "body": "Para preguntas sobre estos términos o sobre el servicio, ponte en contacto con LnkBox mediante los canales disponibles en el servicio."
+        }
+      }
+    }
+  },
+  "Analytics": {
+    "eyebrow": "Estadísticas", "title": "Estadísticas de tu CV", "description": "Descubre quién consulta tu CV y cómo interactúa con él.",
+    "summary": { "viewsThisMonth": "Visitas este mes", "averageDuration": "Duración media" }, "sources": { "title": "Origen de las visitas" }, "views": { "title": "Visitas recientes" },
+    "table": { "company": "Empresa", "when": "Fecha", "locationDevice": "Ubicación y dispositivo", "duration": "Duración" }, "empty": "Todavía no hay visitas este mes.",
+    "viewCount": "{count, plural, one {# visita} other {# visitas}}", "avg": "media de {duration}", "general": "General", "durationMinutes": "{minutes} min {seconds} s", "durationSeconds": "{seconds} s", "underTen": "< 10 s",
+    "devices": { "mobile": "Móvil", "desktop": "Ordenador", "tablet": "Tableta" },
+    "companyLink": { "title": "Enlace para empresas", "description": "Crea un enlace identificado para saber qué empresa ha consultado tu CV.", "company": "Empresa", "placeholder": "Ej.: Acme", "generatedLinkLabel": "Enlace generado", "copy": "Copiar enlace", "copied": "Copiado" }
+  },
+  "Editor": {
+    "layout": { "mode": "Modo de diseño", "twoColumnHelp": "Ver en dos columnas", "oneColumnHelp": "Ver en una columna", "twoColumns": "Dos columnas", "oneColumn": "Una columna", "done": "Listo" },
+    "page": { "eyebrow": "Editor", "title": "Tu CV", "description": "Edita el contenido y personaliza el aspecto de tu CV.", "pro": "Pro", "free": "Gratis" },
+    "settings": { "publicUsername": "Nombre de usuario público", "cvLanguage": "Idioma del CV" },
+    "status": { "saving": "Guardando…", "saved": "Guardado ✓", "error": "No se ha podido guardar." },
+    "actions": { "saveCv": "Guardar CV", "viewPage": "Ver página", "editCv": "Editar CV", "changeLayout": "Cambiar diseño", "addSection": "Añadir sección", "moveUp": "Subir", "moveDown": "Bajar", "removeSection": "Eliminar sección", "remove": "Eliminar", "cancel": "Cancelar", "apply": "Aplicar", "addExperience": "Añadir experiencia", "addEducation": "Añadir formación", "addSkill": "Añadir habilidad", "removeSkill": "Eliminar habilidad", "addLanguage": "Añadir idioma", "addProject": "Añadir proyecto", "addEntry": "Añadir entrada" },
+    "newSection": { "title": "Añadir sección", "description": "Añade un nuevo bloque a tu CV.", "presets": { "certifications": "Certificaciones", "awards": "Premios", "volunteer": "Voluntariado", "interests": "Intereses" }, "customTitle": "O escribe un título personalizado", "customPlaceholder": "Ej.: Publicaciones", "fallbackTitle": "Nueva sección" },
+    "accentColor": { "title": "Color de acento", "description": "Se aplica a los botones de acción, las insignias y los elementos seleccionados.", "selectColor": "Seleccionar el color {color}", "chooseCustom": "Elegir un color personalizado", "custom": "Personalizado", "preview": "Vista previa", "actionButton": "Botón de acción", "badge": "Insignia" },
+    "date": { "precision": "Precisión de la fecha", "year": "Año", "exactDate": "Fecha exacta", "yearPlaceholder": "AAAA", "yearAria": "Año", "exactDateAria": "Fecha exacta" },
+    "languageSelect": { "searchPlaceholder": "Escribe para buscar…" },
+    "institutions": { "placeholder": "Universidad de Lisboa", "loading": "Cargando universidades…", "loadError": "No se han podido cargar las universidades. Comprueba tu conexión.", "empty": "No se han encontrado universidades." },
+    "photo": { "invalidFile": "Elige un archivo de imagen.", "processError": "No se ha podido procesar la imagen.", "loadError": "No se ha podido cargar la imagen.", "canvasError": "El procesamiento de imágenes no es compatible.", "generateError": "No se ha podido generar la imagen.", "alt": "Foto de perfil", "change": "Cambiar foto", "choose": "Elegir foto", "remove": "Eliminar", "cropTitle": "Recortar foto", "zoom": "Zoom", "uploading": "Subiendo…", "uploadError": "No se ha podido subir la foto.", "apply": "Aplicar", "cancel": "Cancelar" },
+    "sections": {
+      "profile": { "title": "Perfil", "description": "Información principal de tu CV.", "fullName": "Nombre completo", "fullNamePlaceholder": "María García", "professionalTitle": "Título profesional", "professionalTitlePlaceholder": "Ingeniera de software", "location": "Ubicación", "locationPlaceholder": "Madrid, España", "email": "Correo de contacto", "emailPlaceholder": "maria@ejemplo.com", "phone": "Teléfono", "phonePlaceholder": "+34 600 000 000", "website": "Sitio web", "websitePlaceholder": "https://…", "photo": "Foto de perfil" },
+      "about": { "title": "Sobre mí", "description": "Un breve resumen sobre ti.", "placeholder": "Describe tu experiencia y tus objetivos... **Compatible con Markdown**", "markdownHelp": "Admite Markdown: encabezados, listas, enlaces, código y mucho más (estilo GitHub)." },
+      "experience": { "title": "Experiencia", "description": "Tu trayectoria profesional.", "newItem": "Nueva experiencia", "role": "Puesto", "rolePlaceholder": "Ingeniera de software", "company": "Empresa", "companyPlaceholder": "Acme S.L.", "start": "Inicio", "end": "Fin", "current": "Puesto actual", "itemDescription": "Descripción", "descriptionPlaceholder": "Responsabilidades y logros...", "add": "Añadir experiencia" },
+      "education": { "title": "Formación", "description": "Formación académica y certificaciones.", "newItem": "Nueva formación", "degree": "Titulación", "degreePlaceholder": "Grado en Ingeniería Informática", "institution": "Institución", "start": "Inicio", "end": "Fin", "current": "Estudiando actualmente", "itemDescription": "Descripción", "descriptionPlaceholder": "Detalles adicionales...", "add": "Añadir formación" },
+      "skills": { "title": "Habilidades", "description": "Habilidades técnicas y personales.", "empty": "Todavía no hay habilidades.", "placeholder": "Ej.: React", "removeAria": "Eliminar habilidad", "add": "Añadir habilidad" },
+      "languages": { "title": "Idiomas", "description": "Idiomas que hablas.", "newItem": "Nuevo idioma", "language": "Idioma", "level": "Nivel", "levelPlaceholder": "Nativo / Fluido / B2", "add": "Añadir idioma" },
+      "projects": { "title": "Proyectos", "description": "Proyectos personales o profesionales.", "repositoryNotFound": "No se ha encontrado el repositorio.", "githubError": "La solicitud a GitHub ha fallado. Inténtalo de nuevo.", "newItem": "Nuevo proyecto", "name": "Nombre", "namePlaceholder": "Nombre del proyecto", "url": "URL", "urlPlaceholder": "https://github.com/usuario/repositorio", "fetching": "Obteniendo…", "fetchGithub": "Obtener de GitHub", "itemDescription": "Descripción", "descriptionPlaceholder": "Breve descripción...", "technologies": "Tecnologías (separadas por comas)", "technologiesPlaceholder": "React, Node, Supabase", "add": "Añadir proyecto" },
+      "custom": { "title": "Sección personalizada", "description": "Una sección personalizada con sus propias entradas.", "sectionTitle": "Título de la sección", "sectionTitlePlaceholder": "Idiomas", "newItem": "Nueva entrada", "entryTitle": "Título", "entryTitlePlaceholder": "Español", "subtitle": "Subtítulo", "subtitlePlaceholder": "Nativo", "itemDescription": "Descripción", "descriptionPlaceholder": "Detalles opcionales...", "add": "Añadir entrada" }
+    }
+  },
+  "ATS": {
+    "widget": {
+      "title": "Puntuación ATS",
+      "label": "Puntuación ATS",
+      "checks_passed": "{passed} de {total} comprobaciones superadas",
+      "show_details": "Ver detalles",
+      "hide_details": "Ocultar detalles",
+      "more_issues": "más problemas",
+      "upgrade_cta": "Mejorar a Pro",
+      "upgrade_desc": "Desbloquea la detección de verbos de acción, métricas cuantificables y limpieza de clichés."
+    },
+    "tiers": {
+      "poor": "Requiere Atención",
+      "fair": "Regular",
+      "good": "Bueno",
+      "excellent": "Excelente"
+    },
+    "categories": {
+      "structure": "Estructura",
+      "template": "Diseño",
+      "content": "Contenido",
+      "skills": "Habilidades"
+    },
+    "checks": {
+      "struct_contacts": {
+        "title": "Datos de Contacto",
+        "desc_complete": "Contactos completos con email válido.",
+        "desc_incomplete": "Completa nombre, email válido y ubicación. Se recomienda LinkedIn/Portafolio."
+      },
+      "struct_sections": {
+        "title": "Secciones Esenciales",
+        "desc_complete": "Experiencia, Formación y Habilidades presentes.",
+        "desc_incomplete": "Faltan secciones obligatorias: Experiencia, Formación o Habilidades."
+      },
+      "struct_summary": {
+        "title": "Resumen Profesional",
+        "desc_ok": "{count} palabras — extensión óptima.",
+        "desc_bad": "El resumen debe tener entre 30 y 120 palabras."
+      },
+      "format_template": {
+        "title": "Plantilla Compatible con ATS",
+        "desc_safe": "Plantilla optimizada para lectura automática.",
+        "desc_risky": "Un diseño complejo o con múltiples columnas puede dificultar la lectura del ATS."
+      },
+      "format_dates": {
+        "title": "Fechas Coherentes",
+        "desc_ok": "Cronología válida.",
+        "desc_bad": "Comprueba las fechas de inicio/fin (inicio ≤ fin)."
+      },
+      "lang_verbs": {
+        "title": "Verbos de Acción Potentes",
+        "desc_ok": "Los puntos clave empiezan con verbos de impacto.",
+        "desc_bad": "Empieza los puntos clave con verbos de impacto (ej.: \"Desarrollé\", \"Lideré\", \"Optimicé\")."
+      },
+      "lang_metrics": {
+        "title": "Métricas Cuantificables",
+        "desc_ok": "Los puntos clave contienen números, %, monedas o multiplicadores.",
+        "desc_bad": "Incluye números, %, monedas o multiplicadores (ej.: \"+20%\", \"€50k\", \"3x\")."
+      },
+      "lang_cliches": {
+        "title": "Términos Cliché",
+        "desc_found": "Clichés detectados (\"proactivo\", \"perfeccionista\", etc.). Sustitúyelos por hechos.",
+        "desc_clean": "Sin clichés genéricos."
+      },
+      "skills_density": {
+        "title": "Cantidad de Habilidades",
+        "desc_ok": "{count} habilidades — buena cobertura.",
+        "desc_bad": "Añade al menos 5 habilidades técnicas/profesionales."
+      }
+    },
+    "pro_modal": {
+      "title": "Desbloquea la Auditoría ATS Completa",
+      "description": "Obtén sugerencias en tiempo real, verificación de verbos de acción, detección de clichés y métricas para maximizar tus posibilidades de entrevista.",
+      "benefits": {
+        "verbs": "Detección de Verbos de Acción",
+        "metrics": "Identificación de métricas cuantificables",
+        "buzzwords": "Limpieza de Términos Cliché"
+      },
+      "cta": "Mejorar a Pro (10€/mes)"
+    }
+  }
+}

@@ -1,22 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useItemList, newId } from "../useItemList";
 import { Field, ItemCard, AddButton } from "../ui";
 import { SectionCard, type SectionControls } from "../SectionCard";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { PartialDateInput } from "../PartialDateInput";
 import type { ExperienceItem } from "@/types/database";
 import { partialDateToNumber } from "@/lib/date";
 
 /** Newest first: ongoing roles on top, then by end date, falling back to start date. */
 function byDateDesc(a: ExperienceItem, b: ExperienceItem): number {
-  const key = (item: ExperienceItem): number => {
-    if (item.current) return Number.POSITIVE_INFINITY;
-    const end = partialDateToNumber(item.endDate);
-    if (end !== null) return end;
-    return partialDateToNumber(item.startDate) ?? Number.NEGATIVE_INFINITY;
-  };
-  return key(b) - key(a);
+  if (Boolean(a.current) !== Boolean(b.current)) return a.current ? -1 : 1;
+  const aKey = partialDateToNumber(a.endDate) ?? partialDateToNumber(a.startDate);
+  const bKey = partialDateToNumber(b.endDate) ?? partialDateToNumber(b.startDate);
+  if (aKey === bKey) return 0;
+  if (aKey === null) return 1;
+  if (bKey === null) return -1;
+  return bKey > aKey ? 1 : -1;
 }
 
 interface ExperienceSectionProps {
@@ -32,6 +34,7 @@ export function ExperienceSection({
   step,
   cardControls,
 }: ExperienceSectionProps) {
+  const t = useTranslations("Editor");
   const { items: list, add, update, remove, move } = useItemList(
     items,
     onChange,
@@ -41,46 +44,44 @@ export function ExperienceSection({
   return (
     <SectionCard
       step={step}
-      title="Experience"
-      description="Your professional background."
+      title={t("sections.experience.title")}
+      description={t("sections.experience.description")}
       {...(cardControls ?? {})}
     >
       {list.map((item, index) => (
         <ItemCard
           key={item.id}
-          title={item.role || item.company || "New experience"}
+          title={item.role || item.company || t("sections.experience.newItem")}
           index={index}
           total={list.length}
           onRemove={() => remove(item.id)}
           onMove={(direction) => move(item.id, direction)}
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Role">
+            <Field label={t("sections.experience.role")}>
               <Input
                 value={item.role}
                 onChange={(e) => update(item.id, { role: e.target.value })}
-                placeholder="Software Engineer"
+                placeholder={t("sections.experience.rolePlaceholder")}
               />
             </Field>
-            <Field label="Company">
+            <Field label={t("sections.experience.company")}>
               <Input
                 value={item.company}
                 onChange={(e) => update(item.id, { company: e.target.value })}
-                placeholder="Acme Inc."
+                placeholder={t("sections.experience.companyPlaceholder")}
               />
             </Field>
-            <Field label="Start">
-              <Input
-                type="month"
-                value={item.startDate ?? ""}
-                onChange={(e) => update(item.id, { startDate: e.target.value })}
+            <Field label={t("sections.experience.start")}>
+              <PartialDateInput
+                value={item.startDate}
+                onChange={(startDate) => update(item.id, { startDate })}
               />
             </Field>
-            <Field label="End">
-              <Input
-                type="month"
-                value={item.endDate ?? ""}
-                onChange={(e) => update(item.id, { endDate: e.target.value })}
+            <Field label={t("sections.experience.end")}>
+              <PartialDateInput
+                value={item.endDate}
+                onChange={(endDate) => update(item.id, { endDate })}
                 disabled={item.current}
               />
             </Field>
@@ -96,23 +97,23 @@ export function ExperienceSection({
                 }
                 className="h-4 w-4 rounded-sm border-stone-300 accent-stone-900 dark:accent-stone-100"
               />
-              Current role
+              {t("sections.experience.current")}
             </label>
-            <Field label="Description">
+            <Field label={t("sections.experience.itemDescription")}>
               <Textarea
                 value={item.description ?? ""}
                 onChange={(e) =>
                   update(item.id, { description: e.target.value })
                 }
                 rows={3}
-                placeholder="Responsibilities and achievements..."
+                placeholder={t("sections.experience.descriptionPlaceholder")}
               />
             </Field>
           </div>
         </ItemCard>
       ))}
       <AddButton onClick={() => add({ id: newId(), role: "", company: "" })}>
-        Add experience
+        {t("sections.experience.add")}
       </AddButton>
     </SectionCard>
   );

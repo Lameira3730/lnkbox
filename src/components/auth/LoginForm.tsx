@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { login, loginWithOAuth } from "@/app/auth/actions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -41,18 +43,23 @@ function OAuthButton({
   provider,
   label,
   icon,
+  locale,
+  next,
 }: {
   provider: "github" | "google";
   label: string;
   icon: React.ReactNode;
+  locale: string;
+  next: string | null;
 }) {
+  const t = useTranslations("Login.form");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   function handleClick() {
     setError(null);
     startTransition(async () => {
-      const result = await loginWithOAuth(provider);
+      const result = await loginWithOAuth(provider, locale, next ?? undefined);
       if (result?.error) {
         setError(result.error);
       }
@@ -68,7 +75,7 @@ function OAuthButton({
         className="flex w-full items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-400 disabled:opacity-60 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600"
       >
         {icon}
-        {isPending ? "Redirecting..." : label}
+        {isPending ? t("redirecting") : label}
       </button>
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400" role="alert">
@@ -80,6 +87,9 @@ function OAuthButton({
 }
 
 export function LoginForm() {
+  const t = useTranslations("Login.form");
+  const locale = useLocale();
+  const next = useSearchParams().get("next");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -104,10 +114,10 @@ export function LoginForm() {
     return (
       <Card className="w-full p-8">
         <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100">
-          Check your email
+          {t("checkEmailTitle")}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-          We sent you a sign-in link. Click the link to access your account.
+          {t("checkEmailDescription")}
         </p>
       </Card>
     );
@@ -116,38 +126,48 @@ export function LoginForm() {
   return (
     <Card className="w-full p-8">
       <h2 className="font-serif text-2xl text-stone-900 dark:text-stone-100">
-        Sign in
+        {t("title")}
       </h2>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Choose how you want to sign in.</p>
+      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        {t("subtitle")}
+      </p>
 
       <div className="mt-6 flex flex-col gap-3">
         <OAuthButton
           provider="github"
-          label="Continue with GitHub"
+          label={t("continueGithub")}
           icon={<GithubIcon className="h-4 w-4" />}
+          locale={locale}
+          next={next}
         />
         <OAuthButton
           provider="google"
-          label="Continue with Google"
+          label={t("continueGoogle")}
           icon={<GoogleIcon className="h-4 w-4" />}
+          locale={locale}
+          next={next}
         />
 
         <div className="flex items-center gap-3 py-1">
           <div className="h-px flex-1 bg-stone-200 dark:bg-stone-700" />
-          <span className="text-xs text-stone-400 dark:text-stone-500">or</span>
+          <span className="text-xs text-stone-400 dark:text-stone-500">
+            {t("or")}
+          </span>
           <div className="h-px flex-1 bg-stone-200 dark:bg-stone-700" />
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="next" value={next ?? ""} />
         <label className="flex flex-col gap-1.5">
           <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-stone-500 dark:text-stone-400">
-            Email
+            {t("email")}
           </span>
           <Input
             type="email"
             name="email"
-            placeholder="name@example.com"
+            placeholder={t("emailPlaceholder")}
             required
             autoComplete="email"
           />
@@ -160,7 +180,7 @@ export function LoginForm() {
         )}
 
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Sending..." : "Send sign-in link"}
+          {isPending ? t("sending") : t("sendLink")}
         </Button>
       </form>
     </Card>

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { deleteAccount } from "@/app/account/actions";
 import { Button } from "@/components/ui/Button";
 
-export function DeleteAccountButton() {
+export function DeleteAccountButton({ locale }: { locale: string }) {
+  const t = useTranslations("Account.deleteDialog");
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -12,9 +14,9 @@ export function DeleteAccountButton() {
   function handleDelete() {
     setError(null);
     startTransition(async () => {
-      const result = await deleteAccount();
+      const result = await deleteAccount(locale);
       if (result?.error) {
-        setError(result.error);
+        setError(t("error"));
       }
       // On success the server action redirects to the homepage.
     });
@@ -23,7 +25,7 @@ export function DeleteAccountButton() {
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>
-        Delete account
+        {t("trigger")}
       </Button>
 
       {open && (
@@ -38,11 +40,10 @@ export function DeleteAccountButton() {
               id="delete-account-title"
               className="font-serif text-lg text-stone-900 dark:text-stone-100"
             >
-              Delete account?
+              {t("title")}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-              This permanently deletes your account, your CV and your photos.
-              This action cannot be undone.
+              {t("description")}
             </p>
             {error && (
               <p
@@ -58,7 +59,7 @@ export function DeleteAccountButton() {
                 onClick={() => setOpen(false)}
                 disabled={isPending}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <button
                 type="button"
@@ -66,7 +67,7 @@ export function DeleteAccountButton() {
                 disabled={isPending}
                 className="inline-flex items-center justify-center rounded-md border border-transparent bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-600"
               >
-                {isPending ? "Deleting…" : "Delete"}
+                {isPending ? t("deleting") : t("confirm")}
               </button>
             </div>
           </div>

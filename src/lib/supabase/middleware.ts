@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { routing } from "@/i18n/routing";
 
 /**
  * Per-request Content-Security-Policy with a nonce.
@@ -41,7 +42,12 @@ function buildCsp(nonce: string): string {
   ].join("; ");
 }
 
-export async function updateSession(request: NextRequest) {
+function cloneNextResponse(response: NextResponse): NextResponse {
+  const clone = response.clone();
+  return new NextResponse(clone.body, clone);
+}
+
+export async function updateSession(request: NextRequest, baseResponse?: NextResponse) {
   // CSP + nonce are computed before the Supabase client so that every
   // rebuilt response keeps the header overrides (see setAll below).
   const nonce = crypto.randomUUID();
@@ -49,9 +55,23 @@ export async function updateSession(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
 
-  let supabaseResponse = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  let supabaseResponse = baseResponse
+    ? cloneNextResponse(baseResponse)
+    : NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (baseResponse) {
+    const overriddenHeaders = new Set(
+      (supabaseResponse.headers.get("x-middleware-override-headers") ?? "")
+        .split(",")
+        .filter(Boolean)
+    );
+    overriddenHeaders.add("x-nonce");
+    supabaseResponse.headers.set(
+      "x-middleware-override-headers",
+      [...overriddenHeaders].join(",")
+    );
+    supabaseResponse.headers.set("x-middleware-request-x-nonce", nonce);
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -65,11 +85,9 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
-          // Rebuild the response from the request — but keep the modified
-          // headers so x-nonce survives for downstream inline scripts.
-          const next = NextResponse.next({
-            request: { headers: requestHeaders },
-          });
+          const next = baseResponse
+            ? cloneNextResponse(supabaseResponse)
+            : NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }) =>
             next.cookies.set(name, value, {
               httpOnly: true,
@@ -85,39 +103,45 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresca a sessão se necessário
+  // Refresca a sessão se necessário.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const locale = routing.locales.find(
+    (candidate) =>
+      pathname === `/${candidate}` || pathname.startsWith(`/${candidate}/`)
+  );
+  const pathWithoutLocale = locale
+    ? pathname.slice(locale.length + 1) || "/"
+    : pathname;
+  const isAccountRoute =
+    pathWithoutLocale === "/account" ||
+    pathWithoutLocale.startsWith("/account/");
+  const isLoginRoute = pathWithoutLocale === "/login";
 
-  // Rotas de conta exigem sessão; login rejeita sessão ativa.
-  // O /callback com um code OAuth passa SEMPRE (mesmo com sessão ativa):
-  // o código é trocado e a sessão atualizada — se o intercetarmos aqui,
-  // o novo login é descartado e o utilizador "entra" com a sessão antiga.
-  const isAccountRoute = pathname.startsWith("/account");
-  const isLoginRoute = pathname === "/login";
-  const isCallbackRoute =
-    pathname === "/callback" && !request.nextUrl.searchParams.has("code");
+  // Apply security headers before any auth redirect so refreshed Supabase
+  // cookies, CSP and nonce are retained whichever response is returned.
+  supabaseResponse.headers.set("x-nonce", nonce);
+  supabaseResponse.headers.set("Content-Security-Policy", csp);
 
   if (isAccountRoute && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+    url.pathname = `/${locale ?? routing.defaultLocale}/login`;
+    url.searchParams.set(
+      "next",
+      locale ? pathname : `/${routing.defaultLocale}${pathname}`
+    );
+    return NextResponse.redirect(url, { headers: supabaseResponse.headers });
   }
 
-  if ((isLoginRoute || isCallbackRoute) && user) {
+  if (isLoginRoute && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/account";
-    return NextResponse.redirect(url);
+    url.pathname = `/${locale ?? routing.defaultLocale}/account`;
+    url.search = "";
+    return NextResponse.redirect(url, { headers: supabaseResponse.headers });
   }
-
-  // Response headers are applied last: setAll may have rebuilt
-  // supabaseResponse above, and the final object is what reaches the client.
-  supabaseResponse.headers.set("x-nonce", nonce);
-  supabaseResponse.headers.set("Content-Security-Policy", csp);
 
   return supabaseResponse;
 }
