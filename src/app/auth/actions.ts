@@ -20,15 +20,23 @@ import { routing } from "@/i18n/routing";
 
 async function getSiteUrl() {
   const origin = (await headers()).get("origin");
-  return origin ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return (
+    origin ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://lnkbox.vercel.app"
+  );
 }
 
 function getLocale(value: FormDataEntryValue | string | null) {
   const locale = String(value ?? "");
-  return routing.locales.find((candidate) => candidate === locale) ?? routing.defaultLocale;
+  return (
+    routing.locales.find((candidate) => candidate === locale) ??
+    routing.defaultLocale
+  );
 }
 
-function getLocalizedNext(value: FormDataEntryValue | string | null, locale: string) {
+function getLocalizedNext(
+  value: FormDataEntryValue | string | null,
+  locale: string,
+) {
   const next = String(value ?? "");
   return next === `/${locale}` || next.startsWith(`/${locale}/`)
     ? next
@@ -70,7 +78,7 @@ export async function login(formData: FormData) {
 export async function loginWithOAuth(
   provider: "github" | "google",
   localeInput: string,
-  nextInput?: string
+  nextInput?: string,
 ) {
   const supabase = await createClient();
   const locale = getLocale(localeInput);
@@ -145,7 +153,8 @@ export async function saveProfile(input: {
     : "#3b82f6";
 
   const mergedCvData = mergeCvData(input.cvData);
-  const normalizeDate = (value?: string) => parsePartialDate(value)?.value ?? "";
+  const normalizeDate = (value?: string) =>
+    parsePartialDate(value)?.value ?? "";
   const cvData: CvData = {
     ...mergedCvData,
     experience: mergedCvData.experience.map((item) => ({

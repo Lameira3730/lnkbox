@@ -12,10 +12,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Human-facing routes go through next-intl and Supabase. APIs, the OAuth
-     * callback, metadata files and technical assets keep invariant URLs.
-     */
     "/((?!api(?:/|$)|callback(?:/|$)|sitemap\\.xml$|robots\\.txt$|_next(?:/|$)|_vercel(?:/|$)|.*\\..*).*)",
   ],
 };
